@@ -251,7 +251,7 @@
 
           <div class="flex items-center justify-between pt-1">
             <label class="inline-flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
-              <input type="checkbox" checked class="rounded border-slate-300 text-[#1d9bf0] focus:ring-[#1d9bf0]" />
+              <input id="keep-signed-in-checkbox" type="checkbox" checked class="rounded border-slate-300 text-[#1d9bf0] focus:ring-[#1d9bf0]" />
               <span>Keep me signed in</span>
             </label>
             <button
@@ -1319,8 +1319,10 @@
   <!-- ===================================================================== -->
   <script>
     const FILTER_TABS = ['All', 'Unread', 'Requests', 'Groups', 'DMs'];
+    const STORAGE_KEY = 'gt_messages_workspace_v1';
 
     const appState = {
+      isAuthenticated: false,
       currentUser: {
         name: 'Floor Incharge',
         email: 'floor.incharge@gtworkspace.com',
@@ -1554,6 +1556,44 @@
       ],
     };
 
+    function persistWorkspaceState() {
+      try {
+        const snapshot = {
+          isAuthenticated: !!appState.isAuthenticated,
+          currentUser: appState.currentUser,
+          lastConversationId: appState.lastConversationId,
+          conversations: appState.conversations,
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot));
+      } catch (err) {
+        // Ignore storage quota or private mode restrictions
+      }
+    }
+
+    function restoreWorkspaceState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          if (parsed.currentUser && typeof parsed.currentUser === 'object') {
+            appState.currentUser = { ...appState.currentUser, ...parsed.currentUser };
+          }
+          if (Array.isArray(parsed.conversations) && parsed.conversations.length > 0) {
+            appState.conversations = parsed.conversations;
+          }
+          if (parsed.lastConversationId) {
+            appState.lastConversationId = parsed.lastConversationId;
+          }
+          appState.isAuthenticated = !!parsed.isAuthenticated;
+          return appState.isAuthenticated;
+        }
+      } catch (err) {
+        return false;
+      }
+      return false;
+    }
+
     /* --------------------------------------------------------------------- */
     /* AUTHENTICATION HANDLERS                                               */
     /* --------------------------------------------------------------------- */
@@ -1694,13 +1734,19 @@
       );
     }
 
-    function completeAuthAndEnter(cleanName, cleanEmail, cleanRole) {
+    function completeAuthAndEnter(cleanName, cleanEmail, cleanRole, silent = false) {
+      const keepSignedInEl = document.getElementById('keep-signed-in-checkbox');
+      const shouldPersistSession = silent ? true : (keepSignedInEl ? keepSignedInEl.checked : true);
+
+      appState.isAuthenticated = shouldPersistSession;
       appState.currentUser = {
         ...appState.currentUser,
         name: cleanName,
         email: cleanEmail,
         role: cleanRole,
       };
+
+      persistWorkspaceState();
 
       document.getElementById('auth-gate').classList.add('hidden');
       document.getElementById('messenger-app').classList.remove('hidden');
@@ -1711,11 +1757,15 @@
       renderConversationList();
       syncResumeScreen();
 
-      showBannerToast(`Signed in as ${cleanName} (${cleanRole})`);
+      if (!silent) {
+        showBannerToast(`Signed in as ${cleanName} (${cleanRole})`);
+      }
     }
 
     function handleSignOut() {
+      appState.isAuthenticated = false;
       appState.selectedConversationId = null;
+      persistWorkspaceState();
       document.getElementById('messenger-app').classList.add('hidden');
       document.getElementById('auth-gate').classList.remove('hidden');
       const signInEmail = document.getElementById('signin-email');
@@ -1883,6 +1933,7 @@
 
       syncSignedInUserFooter();
       refreshProfileModalPreview();
+      persistWorkspaceState();
       showProfileFeedback('Profile details & photo saved!', false);
       showBannerToast('Profile updated');
     }
@@ -1911,6 +1962,7 @@
       }
 
       appState.currentUser.password = newPwd;
+      persistWorkspaceState();
       const signInPass = document.getElementById('signin-password');
       if (signInPass) signInPass.value = newPwd;
 
@@ -2378,6 +2430,7 @@
       closeNewChatModal();
       closeNewChatDrawer();
 
+      persistWorkspaceState();
       renderActiveDesksStrip();
       renderFilterPills();
       renderConversationList();
@@ -2624,6 +2677,7 @@
       closeGroupChallengeModal();
       closeNewChatDrawer();
 
+      persistWorkspaceState();
       renderActiveDesksStrip();
       renderFilterPills();
       renderConversationList();
@@ -2832,6 +2886,7 @@
       }
 
       isEditingGroupMeta = false;
+      persistWorkspaceState();
       openConversation(conv.id);
       renderGroupInfoDrawer();
       showBannerToast('Group info updated');
@@ -3292,6 +3347,7 @@
       conv.timeLabel = timeStr;
 
       input.value = '';
+      persistWorkspaceState();
       renderThreadMessages(conv);
       renderConversationList();
 
@@ -3320,6 +3376,7 @@
       conv.previewText = 'Photo';
       conv.timeLabel = timeStr;
 
+      persistWorkspaceState();
       renderThreadMessages(conv);
       renderConversationList();
       showBannerToast('Photo report sent');
@@ -3364,6 +3421,7 @@
           target.unreadCount += 1;
         }
 
+        persistWorkspaceState();
         renderFilterPills();
         renderConversationList();
       }, 950);
@@ -3402,12 +3460,23 @@
     }
 
     document.addEventListener('DOMContentLoaded', () => {
+      const wasLoggedIn = restoreWorkspaceState();
       setAuthMode('signin');
       syncSignedInUserFooter();
       renderActiveDesksStrip();
       renderFilterPills();
       renderConversationList();
       syncResumeScreen();
+
+      if (wasLoggedIn) {
+        completeAuthAndEnter(
+          appState.currentUser.name || 'Floor Incharge',
+          appState.currentUser.email || 'floor.incharge@gtworkspace.com',
+          appState.currentUser.role || 'Floor incharge',
+          true
+        );
+      }
+
       const gcNameInput = document.getElementById('gc-name-input');
       if (gcNameInput) {
         gcNameInput.addEventListener('input', updateInviteLinkPreview);
