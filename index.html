@@ -675,6 +675,34 @@
             </button>
           </div>
         </form>
+
+        <!-- GOOGLE SHEET SYNC / BACKUP SECTION -->
+        <div class="pt-4 mt-2 border-t border-slate-200 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <div>
+              <h4 class="text-xs font-extrabold text-slate-900">Google Sheet Sync (Free Backup)</h4>
+              <p class="text-[11px] text-slate-500">Save all accounts &amp; messages to Google Sheet</p>
+            </div>
+            <button type="button" onclick="copyGoogleAppsScriptCode()" class="px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[11px] font-bold">
+              Copy Script
+            </button>
+          </div>
+          <div class="flex gap-2">
+            <input id="gsheet-webapp-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-xs focus:border-emerald-500 focus:outline-none" />
+            <button type="button" onclick="saveGoogleSheetUrl()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shrink-0">
+              Save
+            </button>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="syncAllToGoogleSheet(false)" class="flex-1 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold">
+              Sync Now to Google Sheet
+            </button>
+            <button type="button" onclick="loadFromGoogleSheet()" class="flex-1 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">
+              Load from Sheet
+            </button>
+          </div>
+          <p id="gsheet-status-text" class="text-[11px] font-semibold text-slate-500">Not connected to Google Sheet yet.</p>
+        </div>
       </div>
     </div>
   </div>
@@ -691,6 +719,8 @@
     const STORE_CONVS_KEY = 'gt_personal_live_store_convs_v2';
     const STORE_SESSION_KEY = 'gt_personal_live_store_session_v2';
     const STORE_CLOUD_CFG_KEY = 'gt_personal_live_cloud_cfg_v1';
+    const STORE_GSHEET_URL_KEY = 'gt_personal_gsheet_url_v1';
+    const DEFAULT_GSHEET_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbzRK9nopfIMs14YDo0i-eBXfqR5na3bofrKSoStLtQtxxOCt_s8QuJxyJJR67Iucp5Q/exec';
 
     let cloudDb = null;
     let isCloudConnected = false;
@@ -716,6 +746,9 @@
           cloudDb.collection('gt_live_users').doc(u.id).set(u, { merge: true }).catch(() => {});
         });
       }
+      if (getGoogleSheetUrl()) {
+        syncAllToGoogleSheet(true);
+      }
     }
 
     function readStoreConvs() {
@@ -739,31 +772,8 @@
           cloudDb.collection('gt_live_conversations').doc(c.id).set(c, { merge: true }).catch(() => {});
         });
       }
-    }
-
-    function writeStoreUsers(list) {
-      try {
-        window.localStorage.setItem(STORE_USERS_KEY, JSON.stringify(list));
-      } catch (e) {
-        console.warn('Store write warning:', e);
-      }
-    }
-
-    function readStoreConvs() {
-      try {
-        const raw = window.localStorage.getItem(STORE_CONVS_KEY);
-        const parsed = raw ? JSON.parse(raw) : [];
-        return Array.isArray(parsed) ? parsed : [];
-      } catch (e) {
-        return [];
-      }
-    }
-
-    function writeStoreConvs(list) {
-      try {
-        window.localStorage.setItem(STORE_CONVS_KEY, JSON.stringify(list));
-      } catch (e) {
-        console.warn('Store write warning:', e);
+      if (getGoogleSheetUrl()) {
+        syncAllToGoogleSheet(true);
       }
     }
 
@@ -2016,12 +2026,161 @@
     }
 
     // ---------------------------------------------------------------------
+    // GOOGLE SHEET SYNC / BACKUP ENGINE (VIA APPS SCRIPT WEB APP)
+    // ---------------------------------------------------------------------
+    function getGoogleSheetUrl() {
+      try {
+        const saved = (window.localStorage.getItem(STORE_GSHEET_URL_KEY) || '').trim();
+        return saved || DEFAULT_GSHEET_WEBAPP_URL;
+      } catch (e) {
+        return DEFAULT_GSHEET_WEBAPP_URL;
+      }
+    }
+
+    function updateGoogleSheetStatus(msg, isOk = false) {
+      const el = document.getElementById('gsheet-status-text');
+      if (!el) return;
+      el.textContent = msg;
+      el.className = isOk
+        ? 'text-[11px] font-bold text-emerald-600'
+        : 'text-[11px] font-semibold text-slate-500';
+    }
+
+    function saveGoogleSheetUrl() {
+      const input = document.getElementById('gsheet-webapp-url');
+      const url = (input?.value || '').trim();
+      if (!url) {
+        window.localStorage.removeItem(STORE_GSHEET_URL_KEY);
+        updateGoogleSheetStatus('Google Sheet URL removed.', false);
+        showBannerToast('Google Sheet URL cleared');
+        return;
+      }
+      window.localStorage.setItem(STORE_GSHEET_URL_KEY, url);
+      updateGoogleSheetStatus('Google Sheet URL saved! Ready to sync.', true);
+      showBannerToast('Google Sheet connected!');
+    }
+
+    function copyGoogleAppsScriptCode() {
+      const scriptCode = `function doPost(e) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var payload = JSON.parse(e.postData.contents);
+  var sheetName = payload.action === 'sync' ? 'GT_Data' : 'GT_Data';
+  var sheet = ss.getSheetByName(sheetName) || ss.insertSheet(sheetName);
+  sheet.clear();
+  sheet.appendRow(['Type', 'ID', 'JSON_Data', 'Updated_At']);
+  (payload.users || []).forEach(function(u) {
+    sheet.appendRow(['USER', u.id, JSON.stringify(u), new Date().toISOString()]);
+  });
+  (payload.conversations || []).forEach(function(c) {
+    sheet.appendRow(['CONV', c.id, JSON.stringify(c), new Date().toISOString()]);
+  });
+  return ContentService.createTextOutput(JSON.stringify({ ok: true }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doGet(e) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName('GT_Data');
+  var users = [], conversations = [];
+  if (sheet) {
+    var rows = sheet.getDataRange().getValues();
+    for (var i = 1; i < rows.length; i++) {
+      var type = rows[i][0];
+      try {
+        var obj = JSON.parse(rows[i][2]);
+        if (type === 'USER') users.push(obj);
+        if (type === 'CONV') conversations.push(obj);
+      } catch (err) {}
+    }
+  }
+  return ContentService.createTextOutput(JSON.stringify({ users: users, conversations: conversations }))
+    .setMimeType(ContentService.MimeType.JSON);
+}`;
+      const temp = document.createElement('textarea');
+      temp.value = scriptCode;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      showBannerToast('Apps Script copied! Paste in Google Sheet → Extensions → Apps Script');
+    }
+
+    function syncAllToGoogleSheet(silent = false) {
+      const url = getGoogleSheetUrl();
+      if (!url) {
+        if (!silent) showBannerToast('Paste & save your Google Sheet Web App URL first');
+        return;
+      }
+      if (!silent) updateGoogleSheetStatus('Syncing to Google Sheet...', false);
+      fetch(url, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain' },
+        body: JSON.stringify({
+          action: 'sync',
+          users: storeAccounts,
+          conversations: conversations
+        })
+      }).then(() => {
+        if (!silent) {
+          updateGoogleSheetStatus('Synced to Google Sheet at ' + formatTimeNow(), true);
+          showBannerToast('Synced all data to Google Sheet!');
+        }
+      }).catch(() => {
+        if (!silent) {
+          updateGoogleSheetStatus('Sync failed. Check Web App URL & permissions.', false);
+          showBannerToast('Google Sheet sync failed');
+        }
+      });
+    }
+
+    function loadFromGoogleSheet() {
+      const url = getGoogleSheetUrl();
+      if (!url) {
+        showBannerToast('Paste & save your Google Sheet Web App URL first');
+        return;
+      }
+      updateGoogleSheetStatus('Loading from Google Sheet...', false);
+      fetch(url)
+        .then(r => r.json())
+        .then(data => {
+          if (Array.isArray(data.users) && data.users.length > 0) {
+            storeAccounts = data.users;
+            window.localStorage.setItem(STORE_USERS_KEY, JSON.stringify(storeAccounts));
+          }
+          if (Array.isArray(data.conversations)) {
+            conversations = data.conversations;
+            window.localStorage.setItem(STORE_CONVS_KEY, JSON.stringify(conversations));
+          }
+          updateStoreAccountHint();
+          if (appState.isAuthenticated) {
+            renderActiveDesks();
+            renderFilterTabs();
+            renderConversationList();
+          }
+          updateGoogleSheetStatus('Loaded from Google Sheet at ' + formatTimeNow(), true);
+          showBannerToast('Data loaded from Google Sheet!');
+        })
+        .catch(() => {
+          updateGoogleSheetStatus('Could not read Sheet. Set Access to "Anyone".', false);
+          showBannerToast('Failed to load from Google Sheet');
+        });
+    }
+
+    // ---------------------------------------------------------------------
     // BOOTSTRAP APPLICATION ON LOAD
     // ---------------------------------------------------------------------
     window.addEventListener('DOMContentLoaded', () => {
       storeAccounts = readStoreUsers();
       conversations = readStoreConvs();
       updateStoreAccountHint();
+
+      const savedSheetUrl = getGoogleSheetUrl();
+      const sheetInput = document.getElementById('gsheet-webapp-url');
+      if (sheetInput && savedSheetUrl) {
+        sheetInput.value = savedSheetUrl;
+        updateGoogleSheetStatus('Google Sheet connected & auto-syncing.', true);
+      }
 
       const savedCloudRaw = window.localStorage.getItem(STORE_CLOUD_CFG_KEY);
       if (savedCloudRaw) {
