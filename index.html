@@ -58,12 +58,7 @@
           <span class="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-emerald-500 border-2 border-white"></span>
         </div>
         <h1 class="text-2xl font-extrabold tracking-tight text-slate-900">GT Messages</h1>
-        <div class="flex items-center justify-center gap-2 mt-1.5">
-          <p id="cloud-status-pill" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">Personal Store (Browser)</p>
-          <button type="button" onclick="openCloudStoreModal()" class="text-[11px] font-extrabold text-[#0084FF] hover:underline">
-            Connect Cloud Sync
-          </button>
-        </div>
+        <p class="text-xs font-medium text-slate-500 mt-1">Floor Dispatch &amp; Team Messaging</p>
       </div>
 
       <!-- Mode Switcher Tabs -->
@@ -90,7 +85,7 @@
           <input id="signin-password" type="password" required placeholder="Enter your password" class="w-full px-4 py-3 rounded-2xl border border-slate-200 bg-slate-50/70 text-sm focus:bg-white focus:border-[#0084FF] focus:outline-none transition" />
         </div>
         <button type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#0099FF] to-[#0077E6] hover:from-[#0088EE] hover:to-[#0066CC] text-white font-bold text-sm shadow-lg shadow-sky-500/25 transition active:scale-[0.99]">
-          Sign In to Live Store
+          Sign In
         </button>
         <p id="store-account-hint" class="text-center text-[11px] text-slate-500 pt-1">
           New here? Switch to <button type="button" onclick="switchAuthMode('signup')" class="text-[#0084FF] font-bold underline">Create Account</button> first.
@@ -130,7 +125,7 @@
           <input id="signup-password" type="password" required minlength="4" placeholder="At least 4 characters" class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 bg-slate-50/70 text-sm focus:bg-white focus:border-[#0084FF] focus:outline-none" />
         </div>
         <button type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#0099FF] to-[#0077E6] text-white font-bold text-sm shadow-lg shadow-sky-500/25 transition active:scale-[0.99]">
-          Create Live Store Account
+          Create Account
         </button>
       </form>
     </div>
@@ -158,17 +153,12 @@
             <div class="min-w-0">
               <div class="flex items-center gap-2">
                 <h2 class="text-xl font-extrabold text-slate-900 tracking-tight truncate">Messages</h2>
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-600 border border-emerald-200">LIVE STORE</span>
               </div>
               <p class="text-[11px] font-medium text-slate-500 truncate">Floor Dispatch &amp; Inbox</p>
             </div>
           </div>
 
           <div class="flex items-center gap-1.5 shrink-0">
-            <button type="button" onclick="openCloudStoreModal()" title="Cloud Live Store Sync" class="px-2.5 h-10 rounded-2xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[11px] font-extrabold flex items-center gap-1 transition">
-              <span id="sidebar-cloud-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
-              <span>Cloud</span>
-            </button>
             <button type="button" onclick="openGroupChallengeModal('group')" title="Create Group or Challenge" class="w-10 h-10 rounded-2xl bg-slate-100 hover:bg-sky-50 text-slate-700 hover:text-[#0084FF] flex items-center justify-center transition">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -628,80 +618,21 @@
             Update Password
           </button>
         </form>
-      </div>
-    </div>
-  </div>
 
-  <!-- Toast Banner -->
-  <div id="banner-toast" class="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-2xl bg-slate-900 text-white text-xs font-bold shadow-xl opacity-0 translate-y-2 pointer-events-none transition-all duration-200"></div>
-
-  <!-- ===================================================================== -->
-  <!-- 6. FIREBASE CLOUD LIVE STORE CONNECTION MODAL                         -->
-  <!-- ===================================================================== -->
-  <div id="cloud-store-modal" class="hidden fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden">
-      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
-        <div>
-          <h3 class="text-base font-extrabold text-slate-900">Personal Cloud Live Store</h3>
-          <p class="text-[11px] text-slate-500">Sync accounts, messages, photos &amp; files across all devices</p>
-        </div>
-        <button type="button" onclick="closeCloudStoreModal()" class="p-1.5 rounded-full hover:bg-slate-100 text-slate-500">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-        </button>
-      </div>
-
-      <div class="p-5 space-y-3.5 max-h-[82dvh] overflow-y-auto thin-scroll">
-        <div id="cloud-modal-status" class="p-3 rounded-2xl bg-sky-50 border border-sky-200 text-xs font-semibold text-sky-900">
-          Currently saving in Local Browser Store. Paste your Firebase Web App config below to enable real-time multi-device cloud sync on GitHub Pages.
-        </div>
-
-        <div class="text-[11px] text-slate-600 space-y-1 bg-slate-50 p-3 rounded-2xl border border-slate-200/80">
-          <p class="font-bold text-slate-800">Quick Setup (Firebase Console):</p>
-          <p>1. Go to <b>console.firebase.google.com</b> → Create Project → Build → <b>Firestore Database</b> (Start in test mode).</p>
-          <p>2. Project Settings → Your apps → Web App (`&lt;/&gt;`) → Copy the <code>firebaseConfig</code> JSON or object and paste below.</p>
-        </div>
-
-        <form onsubmit="handleSaveCloudConfig(event)" class="space-y-3">
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Firebase Config (JSON or JS Object)</label>
-            <textarea id="firebase-config-textarea" rows="6" placeholder='{"apiKey": "AIza...", "authDomain": "...", "projectId": "...", "storageBucket": "...", "messagingSenderId": "...", "appId": "..."}' class="w-full p-3 rounded-2xl border border-slate-200 font-mono text-xs focus:border-[#0084FF] focus:outline-none"></textarea>
-          </div>
-          <div class="flex items-center gap-2">
-            <button type="submit" class="flex-1 py-3 rounded-2xl bg-[#0084FF] hover:bg-[#0073E6] text-white text-xs font-bold shadow-md shadow-sky-500/25">
-              Connect &amp; Sync Live Store
-            </button>
-            <button type="button" onclick="disconnectCloudStore()" class="px-3.5 py-3 rounded-2xl bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-600 text-xs font-bold">
-              Reset
-            </button>
-          </div>
-        </form>
-
-        <!-- GOOGLE SHEET SYNC / BACKUP SECTION -->
-        <div class="pt-4 mt-2 border-t border-slate-200 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <div>
-              <h4 class="text-xs font-extrabold text-slate-900">Google Sheet Sync (Free Backup)</h4>
-              <p class="text-[11px] text-slate-500">Save all accounts &amp; messages to Google Sheet</p>
+        <!-- OWNER-ONLY LIVE STORE & CLOUD SYNC SECTION (HIDDEN FROM OTHER USERS) -->
+        <div id="owner-cloud-controls" class="hidden pt-3 border-t border-slate-100">
+          <div class="p-3.5 rounded-2xl bg-emerald-50/80 border border-emerald-200 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                <p class="text-xs font-extrabold text-emerald-900">LIVE STORE &amp; Cloud Sync</p>
+              </div>
+              <p class="text-[11px] text-emerald-700 mt-0.5">Owner only • Manage Firebase &amp; Google Sheet</p>
             </div>
-            <button type="button" onclick="copyGoogleAppsScriptCode()" class="px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[11px] font-bold">
-              Copy Script
+            <button type="button" onclick="closeProfileSettingsModal(); openCloudStoreModal();" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shrink-0 shadow-xs transition">
+              Cloud
             </button>
           </div>
-          <div class="flex gap-2">
-            <input id="gsheet-webapp-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-xs focus:border-emerald-500 focus:outline-none" />
-            <button type="button" onclick="saveGoogleSheetUrl()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shrink-0">
-              Save
-            </button>
-          </div>
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="syncAllToGoogleSheet(false)" class="flex-1 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold">
-              Sync Now to Google Sheet
-            </button>
-            <button type="button" onclick="loadFromGoogleSheet()" class="flex-1 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">
-              Load from Sheet
-            </button>
-          </div>
-          <p id="gsheet-status-text" class="text-[11px] font-semibold text-slate-500">Not connected to Google Sheet yet.</p>
         </div>
       </div>
     </div>
@@ -1778,6 +1709,13 @@
     // ---------------------------------------------------------------------
     let profileDraftPhoto = '';
 
+    function isOwnerUser(user) {
+      if (!user) return false;
+      const r = (user.role || '').toLowerCase();
+      // Only the very first registered account or Owner/MD/Floor incharge can see Cloud / Live Store controls
+      return (storeAccounts.length > 0 && storeAccounts[0].id === user.id) || r === 'md' || r === 'owner';
+    }
+
     function openProfileSettingsModal() {
       const u = appState.currentUser;
       if (!u) return;
@@ -1789,6 +1727,15 @@
       document.getElementById('prof-edit-email').value = u.email;
       document.getElementById('prof-old-password').value = '';
       document.getElementById('prof-new-password').value = '';
+
+      const ownerCloudBox = document.getElementById('owner-cloud-controls');
+      if (ownerCloudBox) {
+        if (isOwnerUser(u)) {
+          ownerCloudBox.classList.remove('hidden');
+        } else {
+          ownerCloudBox.classList.add('hidden');
+        }
+      }
 
       document.getElementById('profile-modal-avatar').innerHTML = buildAvatarHtml({
         name: u.name,
@@ -1891,6 +1838,10 @@
     // CLOUD LIVE STORE SYNC ENGINE (FIREBASE FIRESTORE)
     // ---------------------------------------------------------------------
     function openCloudStoreModal() {
+      if (!isOwnerUser(appState.currentUser)) {
+        showBannerToast('Access restricted to Owner only');
+        return;
+      }
       const saved = window.localStorage.getItem(STORE_CLOUD_CFG_KEY) || '';
       document.getElementById('firebase-config-textarea').value = saved;
       updateCloudStatusIndicators();
