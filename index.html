@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>GT Messages</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230ea5e9'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='url(%23g)'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial,sans-serif' font-weight='800' font-size='28' fill='white'%3EGT%3C/text%3E%3C/svg%3E" />
   <style>
     :root {
       --bg: #f4f6fb;
@@ -1071,22 +1072,28 @@
 
     function saveGoogleSheetUrl() {
       const input = document.getElementById('gsheet-webapp-url');
-      if (!input) return;
-      const url = input.value.trim();
+      const url = (input?.value || '').trim();
+      if (!url) {
+        showBannerToast('Enter a valid Web App URL');
+        return;
+      }
       try { window.localStorage.setItem(STORE_GSHEET_KEY, url); } catch (e) {}
-      updateGoogleSheetStatus('URL saved & syncing enabled.', true);
+      updateGoogleSheetStatus('URL saved. Syncing...', true);
       showBannerToast('Google Sheet URL saved');
       syncToGoogleSheet(false);
     }
 
-    function syncToGoogleSheet(silent = true) {
+    function syncToGoogleSheet(silent = false) {
       const url = getGoogleSheetUrl();
       if (!url) return;
+      if (!silent) updateGoogleSheetStatus('Syncing to Google Sheet...', false);
       fetch(url, {
         method: 'POST',
-        mode: 'no-cors',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ users: storeAccounts, conversations })
+        body: JSON.stringify({
+          users: storeAccounts,
+          conversations: conversations
+        })
       })
         .then(() => {
           if (!silent) {
@@ -1096,9 +1103,47 @@
         })
         .catch(() => {
           if (!silent) {
-            updateGoogleSheetStatus('Sync failed. Check connection.', false);
+            updateGoogleSheetStatus('Sync failed. Check URL & Access.', false);
+            showBannerToast('Sync failed');
           }
         });
+    }
+
+    function mergeById(localArr, remoteArr) {
+      const map = new Map();
+      (Array.isArray(remoteArr) ? remoteArr : []).forEach(item => {
+        if (item && item.id) map.set(item.id, item);
+      });
+      (Array.isArray(localArr) ? localArr : []).forEach(item => {
+        if (item && item.id) map.set(item.id, item);
+      });
+      return Array.from(map.values());
+    }
+
+    function mergeConversations(localConvs, remoteConvs) {
+      const map = new Map();
+      (Array.isArray(remoteConvs) ? remoteConvs : []).forEach(c => {
+        if (c && c.id) map.set(c.id, { ...c, messages: Array.isArray(c.messages) ? [...c.messages] : [] });
+      });
+      (Array.isArray(localConvs) ? localConvs : []).forEach(c => {
+        if (!c || !c.id) return;
+        const existing = map.get(c.id);
+        if (!existing) {
+          map.set(c.id, { ...c, messages: Array.isArray(c.messages) ? [...c.messages] : [] });
+        } else {
+          const msgMap = new Map();
+          (existing.messages || []).forEach(m => { if (m && m.id) msgMap.set(m.id, m); });
+          (c.messages || []).forEach(m => { if (m && m.id) msgMap.set(m.id, m); });
+          const mergedMsgs = Array.from(msgMap.values()).sort((a, b) => String(a.id).localeCompare(String(b.id)));
+          map.set(c.id, {
+            ...existing,
+            ...c,
+            messages: mergedMsgs,
+            time: mergedMsgs.length ? mergedMsgs[mergedMsgs.length - 1].time : (c.time || existing.time || '')
+          });
+        }
+      });
+      return Array.from(map.values());
     }
 
     function loadFromGoogleSheet(silent = false) {
@@ -1114,12 +1159,12 @@
           let data = null;
           try { data = JSON.parse(text); } catch (e) { throw new Error('Invalid JSON'); }
           if (!data || typeof data !== 'object') return;
-          if (Array.isArray(data.users) && data.users.length > 0) {
-            storeAccounts = data.users;
+          if (Array.isArray(data.users)) {
+            storeAccounts = mergeById(storeAccounts, data.users);
             try { window.localStorage.setItem(STORE_USERS_KEY, JSON.stringify(storeAccounts)); } catch (e) {}
           }
           if (Array.isArray(data.conversations)) {
-            conversations = data.conversations;
+            conversations = mergeConversations(conversations, data.conversations);
             try { window.localStorage.setItem(STORE_CONVS_KEY, JSON.stringify(conversations)); } catch (e) {}
           }
           updateStoreAccountHint();
