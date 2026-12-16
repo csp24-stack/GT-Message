@@ -1,10 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <link rel="icon" type="image/png" href="assets/gt-message.png">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>GT Messages — Floor Dispatch &amp; Team Chat</title>
+  <!-- Browser Tab Logo (Favicon) — replace gt-logo.png with your uploaded file name in GitHub -->
+  <link rel="icon" type="image/png" href="./gt-logo.png" />
+  <link rel="apple-touch-icon" href="./gt-logo.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -50,6 +52,33 @@
     .dot-bounce:nth-child(2) { animation: dotBounce 1.2s infinite 0.2s; }
     .dot-bounce:nth-child(3) { animation: dotBounce 1.2s infinite 0.4s; }
 
+    /* Mobile & Touch Viewport Fixes (works even if Desktop Site is enabled on Android/iOS) */
+    .app-viewport {
+      height: 100vh;
+      height: 100dvh;
+    }
+
+    @media (max-width: 900px) {
+      body.mobile-view-mode #left-sidebar {
+        width: 100% !important;
+        min-width: 100% !important;
+        max-width: 100% !important;
+      }
+      body.mobile-view-mode.chat-open #left-sidebar {
+        display: none !important;
+      }
+      body.mobile-view-mode:not(.chat-open) #right-pane {
+        display: none !important;
+      }
+      body.mobile-view-mode.chat-open #right-pane {
+        display: flex !important;
+        width: 100% !important;
+      }
+      body.mobile-view-mode #mobile-back-btn {
+        display: inline-flex !important;
+      }
+    }
+
     /* Clean thin scrollbars */
     ::-webkit-scrollbar {
       width: 5px;
@@ -67,7 +96,7 @@
     }
   </style>
 </head>
-<body class="bg-white text-slate-900 h-screen w-screen overflow-hidden antialiased select-none sm:select-auto">
+<body class="bg-white text-slate-900 app-viewport w-screen overflow-hidden antialiased select-none sm:select-auto">
 
   <!-- Toast Notification Banner (Replaces alert/confirm) -->
   <div
@@ -667,10 +696,11 @@
           <div class="flex items-center gap-3 min-w-0">
             <!-- Mobile Back Button -->
             <button
+              id="mobile-back-btn"
               type="button"
               onclick="backToMobileSidebar()"
               aria-label="Back to conversations"
-              class="md:hidden p-2 -ml-1 rounded-xl text-slate-600 hover:bg-slate-100 cursor-pointer"
+              class="md:hidden p-2 -ml-1 rounded-xl text-slate-600 hover:bg-slate-100 items-center justify-center cursor-pointer"
             >
               <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
@@ -1339,6 +1369,17 @@
         {
           id: 'gt-sell-reports',
           title: 'GT Sell Reports',
+          avatarType: 'initials',
+          bgColor: '#f59e0b',
+          textColor: '#ffffff',
+          badgeText: 'GR',
+          timeLabel: '6:44 AM',
+          previewPrefix: 'gt-115: ',
+          previewText: 'Photo — Morning Sell Summary Sheet',
+          unreadCount: 1,
+          online: true,
+          verified: false,
+          requested: false,
           muted: false,
           archived: false,
           theme: 'Default',
@@ -2643,10 +2684,12 @@
       appState.lastConversationId = conv.id;
       conv.unreadCount = 0;
 
+      document.body.classList.add('chat-open');
+
       // Mobile responsive switch: show right pane, hide sidebar on narrow screens
       const sidebar = document.getElementById('left-sidebar');
       const rightPane = document.getElementById('right-pane');
-      if (sidebar && rightPane && window.innerWidth < 768) {
+      if (sidebar && rightPane && (window.innerWidth < 900 || document.body.classList.contains('mobile-view-mode'))) {
         sidebar.classList.add('hidden');
         rightPane.classList.remove('hidden');
         rightPane.classList.add('flex');
@@ -3147,6 +3190,7 @@
 
     function returnToResumeView() {
       appState.selectedConversationId = null;
+      document.body.classList.remove('chat-open');
       syncResumeScreen();
       document.getElementById('active-chat-view').classList.add('hidden');
       document.getElementById('active-chat-view').classList.remove('flex');
@@ -3157,6 +3201,7 @@
 
     function backToMobileSidebar() {
       appState.selectedConversationId = null;
+      document.body.classList.remove('chat-open');
       const sidebar = document.getElementById('left-sidebar');
       const rightPane = document.getElementById('right-pane');
       if (sidebar && rightPane) {
@@ -3367,6 +3412,13 @@
       if (gcNameInput) {
         gcNameInput.addEventListener('input', updateInviteLinkPreview);
       }
+
+      const syncMobileMode = () => {
+        const isTouchPhone = /Android|iPhone|iPod|Mobile/i.test(navigator.userAgent) || window.innerWidth < 900;
+        document.body.classList.toggle('mobile-view-mode', isTouchPhone);
+      };
+      syncMobileMode();
+      window.addEventListener('resize', syncMobileMode);
     });
   </script>
 </body>
