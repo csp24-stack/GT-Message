@@ -2,2150 +2,1539 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>GT Messages — Floor Dispatch & Live Store</title>
-  <!-- Favicon (Replace ./gt-logo.png with your uploaded GitHub logo filename if desired) -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230099FF'/%3E%3Cstop offset='100%25' stop-color='%230062E6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='url(%23g)'/%3E%3Ctext x='32' y='41' text-anchor='middle' fill='white' font-family='Arial,sans-serif' font-weight='900' font-size='26'%3EGT%3C/text%3E%3C/svg%3E" />
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>GT Messages</title>
   <style>
-    * {
-      box-sizing: border-box;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #e5e7eb;
+      --text: #111827;
+      --muted: #6b7280;
+      --primary: #0ea5e9;
+      --primary-dark: #0284c7;
+      --primary-soft: #e0f2fe;
+      --accent: #f97316;
+      --success: #10b981;
+      --danger: #ef4444;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      --radius: 14px;
     }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
     html, body {
       margin: 0;
       padding: 0;
       height: 100dvh;
+      width: 100%;
       overflow: hidden;
-      background-color: #ffffff;
-      color: #0f172a;
-      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
     }
-    .no-scrollbar::-webkit-scrollbar {
+
+    /* ---------- AUTH GATE ---------- */
+    #auth-gate {
+      height: 100dvh;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: linear-gradient(135deg, #e0f2fe 0%, #f8fafc 50%, #ffedd5 100%);
+      overflow-y: auto;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      border-radius: 22px;
+      padding: 28px 24px;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+    }
+
+    .auth-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .brand-badge {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--primary), #2563eb);
+      color: #fff;
+      font-weight: 800;
+      font-size: 18px;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 6px 16px rgba(14, 165, 233, 0.35);
+    }
+
+    .auth-brand h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .auth-brand p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--surface-2);
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 18px;
+      border: 1px solid var(--border);
+    }
+
+    .auth-tab {
+      border: none;
+      background: transparent;
+      padding: 9px 10px;
+      border-radius: 9px;
+      font-weight: 600;
+      font-size: 13px;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .auth-tab.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 5px;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      font-size: 14px;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .form-input:focus {
+      border-color: var(--primary);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.12);
+    }
+
+    .btn-primary {
+      width: 100%;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 700;
+      font-size: 14px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.05s ease;
+    }
+
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-primary:active { transform: scale(0.99); }
+
+    .btn-secondary {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 13px;
+      padding: 9px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover { background: var(--surface-2); }
+
+    .btn-danger {
+      border: 1px solid #fecaca;
+      background: #fef2f2;
+      color: var(--danger);
+      font-weight: 600;
+      font-size: 13px;
+      padding: 9px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .auth-hint {
+      margin-top: 12px;
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.4;
+    }
+
+    /* ---------- MAIN APP SHELL ---------- */
+    #app-shell {
       display: none;
+      height: 100dvh;
+      width: 100%;
+      background: var(--surface);
+      overflow: hidden;
     }
-    .no-scrollbar {
-      -ms-overflow-style: none;
+
+    #app-shell.visible {
+      display: flex;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 340px;
+      max-width: 100%;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid var(--border);
+      background: var(--surface);
+      flex-shrink: 0;
+    }
+
+    .sidebar-header {
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sidebar-title {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 800;
+      font-size: 16px;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: var(--surface-2);
+      color: #374151;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    .icon-btn:hover { background: var(--primary-soft); color: var(--primary-dark); }
+
+    .active-strip {
+      display: flex;
+      gap: 10px;
+      padding: 10px 14px;
+      overflow-x: auto;
+      border-bottom: 1px solid var(--border);
       scrollbar-width: none;
     }
-    .thin-scroll::-webkit-scrollbar {
-      width: 5px;
-      height: 5px;
+    .active-strip::-webkit-scrollbar { display: none; }
+
+    .desk-chip {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      min-width: 54px;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      padding: 0;
     }
-    .thin-scroll::-webkit-scrollbar-thumb {
-      background: rgba(148, 163, 184, 0.45);
+
+    .avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 14px;
+      color: #fff;
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0;
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+    }
+
+    .avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .avatar.group { background: linear-gradient(135deg, #f97316, #ea580c); }
+    .avatar.sm { width: 34px; height: 34px; border-radius: 11px; font-size: 12px; }
+    .avatar.lg { width: 64px; height: 64px; border-radius: 20px; font-size: 22px; }
+
+    .status-dot {
+      position: absolute;
+      right: 1px;
+      bottom: 1px;
+      width: 10px;
+      height: 10px;
+      border-radius: 99px;
+      background: var(--success);
+      border: 2px solid #fff;
+    }
+
+    .desk-chip span {
+      font-size: 11px;
+      color: var(--text);
+      max-width: 56px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .search-box {
+      padding: 10px 14px 6px;
+    }
+
+    .filter-tabs {
+      display: flex;
+      gap: 6px;
+      padding: 6px 14px 10px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .filter-pill {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: #4b5563;
+      padding: 5px 12px;
       border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .filter-pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .conv-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 4px 8px;
+    }
+
+    .conv-item {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 10px;
+      border-radius: 14px;
+      cursor: pointer;
+      margin-bottom: 3px;
+      transition: background 0.12s ease;
+    }
+
+    .conv-item:hover { background: var(--surface-2); }
+    .conv-item.active { background: var(--primary-soft); }
+
+    .conv-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .conv-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .conv-name {
+      font-weight: 700;
+      font-size: 14px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .conv-time {
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .conv-bottom {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 3px;
+    }
+
+    .conv-preview {
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 1;
+    }
+
+    .tag-badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: #ffedd5;
+      color: #c2410c;
+      text-transform: uppercase;
+    }
+
+    .profile-bar {
+      padding: 10px 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface-2);
+      cursor: pointer;
+    }
+
+    .profile-bar:hover { background: #f1f5f9; }
+
+    .profile-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .profile-info .name {
+      font-weight: 700;
+      font-size: 13px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .profile-info .sub {
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Chat Pane */
+    .chat-pane {
+      flex: 1;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      background: #f0f4f9;
+      min-width: 0;
+    }
+
+    .chat-empty {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .empty-card {
+      background: #fff;
+      border-radius: 22px;
+      padding: 28px 24px;
+      text-align: center;
+      max-width: 340px;
+      width: 100%;
+      box-shadow: var(--shadow);
+    }
+
+    .chat-header {
+      padding: 10px 14px;
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 60px;
+    }
+
+    .back-btn {
+      display: none;
+    }
+
+    .chat-header-info {
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+    }
+
+    .chat-header-info .title {
+      font-weight: 700;
+      font-size: 15px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .chat-header-info .sub {
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .messages-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .msg-row {
+      display: flex;
+      flex-direction: column;
+      max-width: 78%;
+    }
+
+    .msg-row.me {
+      align-self: flex-end;
+      align-items: flex-end;
+    }
+
+    .msg-row.them {
+      align-self: flex-start;
+      align-items: flex-start;
+    }
+
+    .msg-sender {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 3px;
+      padding: 0 4px;
+    }
+
+    .msg-bubble {
+      padding: 10px 13px;
+      border-radius: 16px;
+      font-size: 14px;
+      line-height: 1.4;
+      word-break: break-word;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+    }
+
+    .msg-row.me .msg-bubble {
+      background: var(--primary);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+
+    .msg-row.them .msg-bubble {
+      background: #fff;
+      color: var(--text);
+      border-bottom-left-radius: 4px;
+    }
+
+    .msg-image {
+      max-width: 240px;
+      max-height: 240px;
+      border-radius: 12px;
+      display: block;
+      margin-top: 4px;
+      cursor: pointer;
+    }
+
+    .msg-file {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.18);
+      color: inherit;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      margin-top: 4px;
+    }
+
+    .msg-row.them .msg-file {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    .msg-time {
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 3px;
+      padding: 0 4px;
+    }
+
+    .composer {
+      padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .composer input[type="text"] {
+      flex: 1;
+      padding: 10px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      font-size: 14px;
+      outline: none;
+    }
+
+    .composer input[type="text"]:focus {
+      border-color: var(--primary);
+      background: #fff;
+    }
+
+    /* ---------- MODALS ---------- */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      background: #fff;
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .modal-header h3 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .owner-cloud-box {
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 14px;
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+    }
+
+    .owner-cloud-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #047857;
+      background: #d1fae5;
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .directory-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 260px;
+      overflow-y: auto;
+    }
+
+    .dir-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    .dir-item:hover { background: var(--surface-2); }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #111827;
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    #toast.show { opacity: 1; }
+
+    /* ---------- MOBILE RESPONSIVE ---------- */
+    @media (max-width: 768px) {
+      .sidebar {
+        width: 100%;
+        border-right: none;
+      }
+
+      .chat-pane {
+        position: fixed;
+        inset: 0;
+        z-index: 20;
+        transform: translateX(100%);
+        transition: transform 0.2s ease;
+      }
+
+      #app-shell.chat-open .chat-pane {
+        transform: translateX(0);
+      }
+
+      .back-btn {
+        display: grid;
+      }
+
+      .msg-row {
+        max-width: 86%;
+      }
     }
   </style>
 </head>
-<body class="bg-white text-slate-900 antialiased selection:bg-sky-100 selection:text-sky-900">
+<body>
+  <div id="toast"></div>
 
-  <!-- ===================================================================== -->
-  <!-- 1. SIGN IN & CREATE ACCOUNT GATE (WHITE CLEAN THEME)                  -->
-  <!-- ===================================================================== -->
-  <div id="auth-gate" class="fixed inset-0 z-50 flex items-center justify-center bg-white px-4 py-6 overflow-y-auto">
-    <div class="w-full max-w-md bg-white border border-slate-200/90 rounded-3xl shadow-xl shadow-slate-200/60 p-6 sm:p-8">
-      <!-- Brand Header -->
-      <div class="flex flex-col items-center text-center mb-6">
-        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#0099FF] to-[#0062E6] flex items-center justify-center shadow-lg shadow-sky-500/25 mb-3 relative">
-          <svg class="w-10 h-10 text-white" viewBox="0 0 40 40" fill="none">
-            <path d="M8 11C8 8.79086 9.79086 7 12 7H28C30.2091 7 32 8.79086 32 11V23C32 25.2091 30.2091 27 28 27H17L10 32.5V27H12C9.79086 27 8 25.2091 8 23V11Z" stroke="white" stroke-width="2.4" stroke-linejoin="round"/>
-            <text x="20" y="20.5" text-anchor="middle" fill="white" font-size="10.5" font-weight="800" font-family="Inter, sans-serif">GT</text>
-          </svg>
-          <span class="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-emerald-500 border-2 border-white"></span>
+  <!-- AUTH SCREEN -->
+  <div id="auth-gate">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="brand-badge">GT</div>
+        <div>
+          <h1>GT Messages</h1>
+          <p>Personal Live Store</p>
         </div>
-        <h1 class="text-2xl font-extrabold tracking-tight text-slate-900">GT Messages</h1>
-        <p class="text-xs font-medium text-slate-500 mt-1">Floor Dispatch &amp; Team Messaging</p>
       </div>
 
-      <!-- Mode Switcher Tabs -->
-      <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-2xl mb-5">
-        <button id="tab-signin" type="button" onclick="switchAuthMode('signin')" class="py-2.5 text-sm font-bold rounded-xl bg-white text-slate-900 shadow-sm transition">
-          Sign In
-        </button>
-        <button id="tab-signup" type="button" onclick="switchAuthMode('signup')" class="py-2.5 text-sm font-bold rounded-xl text-slate-500 hover:text-slate-800 transition">
-          Create Account
-        </button>
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tab-signin" onclick="switchAuthTab('signin')">Sign In</button>
+        <button class="auth-tab" id="tab-signup" onclick="switchAuthTab('signup')">Create Account</button>
       </div>
 
-      <!-- Feedback Box -->
-      <div id="auth-error-box" class="hidden mb-4 px-3.5 py-2.5 rounded-2xl text-xs font-semibold border"></div>
-
-      <!-- SIGN IN FORM -->
-      <form id="signin-form" onsubmit="handleSignInSubmit(event)" class="space-y-4">
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1.5">Email or Username</label>
-          <input id="signin-identifier" type="text" required placeholder="e.g. floor@gt.com or @gt-110" class="w-full px-4 py-3 rounded-2xl border border-slate-200 bg-slate-50/70 text-sm focus:bg-white focus:border-[#0084FF] focus:outline-none transition" />
+      <form id="signin-form" onsubmit="handleSignInSubmit(event)">
+        <div class="form-group">
+          <label>Username or Email</label>
+          <input type="text" class="form-input" id="signin-id" placeholder="Enter your username or email" required />
         </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1.5">Password</label>
-          <input id="signin-password" type="password" required placeholder="Enter your password" class="w-full px-4 py-3 rounded-2xl border border-slate-200 bg-slate-50/70 text-sm focus:bg-white focus:border-[#0084FF] focus:outline-none transition" />
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" class="form-input" id="signin-password" placeholder="Enter password" required />
         </div>
-        <button type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#0099FF] to-[#0077E6] hover:from-[#0088EE] hover:to-[#0066CC] text-white font-bold text-sm shadow-lg shadow-sky-500/25 transition active:scale-[0.99]">
-          Sign In
-        </button>
-        <p id="store-account-hint" class="text-center text-[11px] text-slate-500 pt-1">
-          New here? Switch to <button type="button" onclick="switchAuthMode('signup')" class="text-[#0084FF] font-bold underline">Create Account</button> first.
-        </p>
+        <button type="submit" class="btn-primary">Sign In</button>
       </form>
 
-      <!-- CREATE ACCOUNT FORM -->
-      <form id="signup-form" onsubmit="handleSignUpSubmit(event)" class="hidden space-y-3.5">
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Full Name</label>
-          <input id="signup-name" type="text" required placeholder="e.g. Md. Sabbir Howlader" class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 bg-slate-50/70 text-sm focus:bg-white focus:border-[#0084FF] focus:outline-none" />
+      <form id="signup-form" onsubmit="handleSignUpSubmit(event)" style="display:none;">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" class="form-input" id="signup-name" placeholder="e.g. Rahim Uddin" required />
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Username</label>
-            <input id="signup-username" type="text" required placeholder="e.g. gt-110" class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 bg-slate-50/70 text-sm focus:bg-white focus:border-[#0084FF] focus:outline-none" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Role / Title</label>
-            <select id="signup-role" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 bg-slate-50/70 text-sm font-medium text-slate-800 focus:bg-white focus:border-[#0084FF] focus:outline-none">
-              <option value="Manager">Manager</option>
-              <option value="Floor incharge" selected>Floor incharge</option>
-              <option value="Executive">Executive</option>
-              <option value="MD">MD</option>
-              <option value="Assistant manager">Assistant manager</option>
-              <option value="HR">HR</option>
-              <option value="Accountan">Accountan</option>
-            </select>
-          </div>
+        <div class="form-group">
+          <label>Username / Email</label>
+          <input type="text" class="form-input" id="signup-email" placeholder="e.g. rahim@gt.com" required />
         </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Email Address</label>
-          <input id="signup-email" type="email" required placeholder="name@company.com" class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 bg-slate-50/70 text-sm focus:bg-white focus:border-[#0084FF] focus:outline-none" />
+        <div class="form-group">
+          <label>Role / Title</label>
+          <select class="form-input" id="signup-role">
+            <option value="Manager">Manager</option>
+            <option value="Floor incharge">Floor incharge</option>
+            <option value="Executive">Executive</option>
+            <option value="MD">MD</option>
+            <option value="Assistant manager">Assistant manager</option>
+            <option value="HR">HR</option>
+            <option value="Accountan">Accountan</option>
+          </select>
         </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Create Password</label>
-          <input id="signup-password" type="password" required minlength="4" placeholder="At least 4 characters" class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 bg-slate-50/70 text-sm focus:bg-white focus:border-[#0084FF] focus:outline-none" />
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" class="form-input" id="signup-password" placeholder="Create password" required />
         </div>
-        <button type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#0099FF] to-[#0077E6] text-white font-bold text-sm shadow-lg shadow-sky-500/25 transition active:scale-[0.99]">
-          Create Account
-        </button>
+        <button type="submit" class="btn-primary">Create Account</button>
       </form>
+
+      <div class="auth-hint" id="store-account-hint">0 accounts stored</div>
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- 2. MAIN MESSENGER WORKSPACE (RESPONSIVE DESKTOP + FULL MOBILE)        -->
-  <!-- ===================================================================== -->
-  <div id="messenger-app" class="hidden w-full h-[100dvh] flex bg-[#F4F7FB] overflow-hidden relative">
-
-    <!-- LEFT INBOX SIDEBAR -->
-    <aside id="left-sidebar" class="w-full md:w-[375px] lg:w-[400px] shrink-0 h-full bg-white border-r border-slate-200/80 flex flex-col relative z-20">
-
-      <!-- DEFAULT INBOX VIEW -->
-      <div id="inbox-main-view" class="flex flex-col h-full">
-        <!-- Top Header -->
-        <div class="px-4 pt-4 pb-3 flex items-center justify-between gap-2">
-          <div class="flex items-center gap-3 min-w-0">
-            <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#0099FF] to-[#0062E6] flex items-center justify-center shadow-md shadow-sky-500/20 shrink-0">
-              <svg class="w-6 h-6 text-white" viewBox="0 0 40 40" fill="none">
-                <path d="M8 11C8 8.79086 9.79086 7 12 7H28C30.2091 7 32 8.79086 32 11V23C32 25.2091 30.2091 27 28 27H17L10 32.5V27H12C9.79086 27 8 25.2091 8 23V11Z" stroke="white" stroke-width="2.5" stroke-linejoin="round"/>
-                <text x="20" y="20.5" text-anchor="middle" fill="white" font-size="10.5" font-weight="800">GT</text>
-              </svg>
-            </div>
-            <div class="min-w-0">
-              <div class="flex items-center gap-2">
-                <h2 class="text-xl font-extrabold text-slate-900 tracking-tight truncate">Messages</h2>
-              </div>
-              <p class="text-[11px] font-medium text-slate-500 truncate">Floor Dispatch &amp; Inbox</p>
-            </div>
-          </div>
-
-          <div class="flex items-center gap-1.5 shrink-0">
-            <button type="button" onclick="openGroupChallengeModal('group')" title="Create Group or Challenge" class="w-10 h-10 rounded-2xl bg-slate-100 hover:bg-sky-50 text-slate-700 hover:text-[#0084FF] flex items-center justify-center transition">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
-              </svg>
-            </button>
-            <button type="button" onclick="openNewChatDrawer()" title="New Chat" class="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#0099FF] to-[#0077E6] text-white shadow-md shadow-sky-500/25 hover:brightness-105 flex items-center justify-center transition">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
-              </svg>
-            </button>
-          </div>
+  <!-- MAIN WORKSPACE -->
+  <div id="app-shell">
+    <!-- Left Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-title">
+          <div class="brand-badge" style="width:32px;height:32px;font-size:13px;border-radius:10px;">GT</div>
+          <span>Messages & Inbox</span>
         </div>
-
-        <!-- Search Input -->
-        <div class="px-4 pb-3">
-          <div class="relative">
-            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/>
-            </svg>
-            <input id="inbox-search-input" type="text" oninput="handleInboxSearch(this.value)" placeholder="Search desks, groups, or reports..." class="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-slate-100/90 border border-transparent focus:border-sky-300 focus:bg-white text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none transition" />
-          </div>
-        </div>
-
-        <!-- Active Floor Desks Strip -->
-        <div class="px-4 pb-3 border-b border-slate-100">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Active Floor Accounts</span>
-            <span id="active-desks-count" class="text-[11px] font-bold text-emerald-600">0 online</span>
-          </div>
-          <div id="active-desks-strip" class="flex items-center gap-2.5 overflow-x-auto no-scrollbar pb-0.5"></div>
-        </div>
-
-        <!-- Filter Pills -->
-        <div id="inbox-filter-pills" class="px-4 py-2.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar border-b border-slate-100 bg-slate-50/50"></div>
-
-        <!-- Card-Style Conversation List -->
-        <div id="conversation-card-list" class="flex-1 overflow-y-auto thin-scroll px-3 py-2.5 space-y-2.5 bg-[#F8FAFC]"></div>
-
-        <!-- Bottom Signed-In Profile Card (Clickable to Edit Profile, Photo & Password) -->
-        <div class="p-3 bg-white border-t border-slate-200/80">
-          <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-slate-50 hover:bg-sky-50/70 border border-slate-200/80 transition">
-            <button type="button" onclick="openProfileSettingsModal()" class="flex items-center gap-3 min-w-0 flex-1 text-left">
-              <div id="footer-user-avatar" class="w-11 h-11 rounded-full shrink-0"></div>
-              <div class="min-w-0 flex-1">
-                <p id="footer-user-name" class="text-sm font-extrabold text-slate-900 truncate">User</p>
-                <p id="footer-user-meta" class="text-xs font-semibold text-emerald-600 truncate">• Online • Role</p>
-              </div>
-            </button>
-            <button type="button" onclick="handleSignOut()" title="Sign Out" class="p-2.5 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition shrink-0">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
-              </svg>
-            </button>
-          </div>
+        <div style="display:flex;gap:6px;">
+          <button class="icon-btn" title="New Group / Channel" onclick="openGroupModal()">👥</button>
+          <button class="icon-btn" title="New Chat" onclick="openNewChatModal()">✏️</button>
         </div>
       </div>
 
-      <!-- INLINE "NEW CHAT" DRAWER (MATCHES REFERENCE SCREENSHOT) -->
-      <div id="new-chat-drawer" class="hidden flex-col h-full bg-white">
-        <div class="px-4 pt-4 pb-3 flex items-center gap-3">
-          <button type="button" onclick="closeNewChatDrawer()" class="p-2 -ml-2 rounded-full hover:bg-slate-100 text-slate-800 transition">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
-            </svg>
-          </button>
-          <h2 class="text-xl font-extrabold text-slate-900">New chat</h2>
+      <div class="active-strip" id="active-desks"></div>
+
+      <div class="search-box">
+        <input type="text" class="form-input" id="search-input" placeholder="Search chats or people..." oninput="renderConversationList()" />
+      </div>
+
+      <div class="filter-tabs" id="filter-tabs"></div>
+
+      <div class="conv-list" id="conv-list"></div>
+
+      <div class="profile-bar" onclick="openProfileModal()">
+        <div class="avatar sm" id="me-avatar">U</div>
+        <div class="profile-info">
+          <div class="name" id="me-name">User</div>
+          <div class="sub" id="me-role">Online</div>
         </div>
-
-        <div class="px-4 pb-3">
-          <div class="relative">
-            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/>
-            </svg>
-            <input id="new-chat-search-input" type="text" oninput="handleNewChatSearch(this.value)" placeholder="Search by name or username" class="w-full pl-10 pr-4 py-2.5 rounded-2xl border-2 border-[#38BDF8] bg-white text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none" />
-          </div>
-        </div>
-
-        <div class="flex-1 overflow-y-auto thin-scroll px-3 pb-4">
-          <!-- Quick Creation Actions -->
-          <div class="space-y-1 mb-4">
-            <button type="button" onclick="openGroupChallengeModal('group')" class="w-full flex items-center gap-3.5 p-2.5 rounded-2xl hover:bg-slate-50 transition text-left">
-              <div class="w-11 h-11 rounded-full bg-sky-50 border border-sky-200 text-[#0084FF] flex items-center justify-center shrink-0">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
-                </svg>
-              </div>
-              <div class="flex-1 min-w-0">
-                <p class="text-sm font-bold text-slate-900">New group</p>
-                <p class="text-xs text-slate-500">Chat with several people at once</p>
-              </div>
-              <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
-            </button>
-
-            <button type="button" onclick="openGroupChallengeModal('challenge')" class="w-full flex items-center gap-3.5 p-2.5 rounded-2xl hover:bg-slate-50 transition text-left">
-              <div class="w-11 h-11 rounded-full bg-sky-50 border border-sky-200 text-[#0084FF] flex items-center justify-center shrink-0">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"/>
-                </svg>
-              </div>
-              <div class="flex-1 min-w-0">
-                <p class="text-sm font-bold text-slate-900">New channel / challenge</p>
-                <p class="text-xs text-slate-500">You post &amp; invite floor teams</p>
-              </div>
-              <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
-            </button>
-
-            <button type="button" onclick="openGroupChallengeModal('external')" class="w-full flex items-center gap-3.5 p-2.5 rounded-2xl hover:bg-slate-50 transition text-left">
-              <div class="w-11 h-11 rounded-full bg-sky-50 border border-sky-200 text-[#0084FF] flex items-center justify-center shrink-0">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
-                </svg>
-              </div>
-              <div class="flex-1 min-w-0">
-                <p class="text-sm font-bold text-slate-900">Someone outside your company</p>
-                <p class="text-xs text-slate-500">Send external workspace invite</p>
-              </div>
-              <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
-            </button>
-          </div>
-
-          <!-- Live Store Directory -->
-          <p class="px-2.5 pb-2 text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Live Store Accounts</p>
-          <div id="new-chat-directory-list" class="space-y-1"></div>
-        </div>
+        <span style="color:#6b7280;font-size:16px;">⚙️</span>
       </div>
     </aside>
 
-    <!-- RIGHT WORKSPACE PANE (RESUME HUB + ACTIVE CHAT THREAD) -->
-    <main id="right-workspace" class="hidden md:flex flex-1 h-full flex-col bg-[#F1F5F9] relative min-w-0">
-
-      <!-- EMPTY / RESUME HUB SCREEN -->
-      <div id="resume-workspace-screen" class="flex-1 flex items-center justify-center p-6">
-        <div class="w-full max-w-md bg-white rounded-3xl border border-slate-200/80 shadow-xl shadow-slate-200/50 p-7 text-center">
-          <span class="inline-block px-3 py-1 rounded-full bg-sky-50 text-[#0084FF] text-[10px] font-extrabold uppercase tracking-wider mb-4">
-            Personal Live Store Ready
-          </span>
-          <div id="resume-avatar-box" class="w-20 h-20 mx-auto mb-4"></div>
-          <h3 class="text-xl font-extrabold text-slate-900">Pick up where you left off</h3>
-          <p id="resume-subtitle" class="text-xs font-medium text-slate-500 mt-1.5 mb-5">
-            Select a Live Store account or create a group/challenge to start messaging.
-          </p>
-          <div class="flex flex-wrap items-center justify-center gap-2.5">
-            <button id="resume-open-btn" type="button" onclick="openLastConversation()" class="hidden px-6 py-2.5 rounded-full bg-[#0084FF] hover:bg-[#0073E6] text-white text-sm font-bold shadow-md shadow-sky-500/25 transition">
-              Open chat
-            </button>
-            <button type="button" onclick="openNewChatDrawer()" class="px-5 py-2.5 rounded-full bg-slate-100 hover:bg-slate-200/80 text-slate-800 text-sm font-bold transition">
-              + New Chat / Group
-            </button>
-          </div>
+    <!-- Right Chat Pane -->
+    <main class="chat-pane">
+      <div class="chat-empty" id="chat-empty">
+        <div class="empty-card">
+          <div class="avatar lg group" style="margin:0 auto 14px;">GT</div>
+          <h3 style="margin:0 0 6px;font-size:18px;">Pick up where you left off</h3>
+          <p style="margin:0 0 18px;font-size:13px;color:#6b7280;">Select a conversation or start a new chat with your team.</p>
+          <button class="btn-primary" style="width:auto;padding:10px 22px;" onclick="openNewChatModal()">Start a chat</button>
         </div>
       </div>
 
-      <!-- ACTIVE CHAT THREAD VIEW -->
-      <div id="active-chat-screen" class="hidden flex-1 flex flex-col h-full min-h-0">
-        <!-- Floating Chat Header -->
-        <header class="px-3 sm:px-5 py-3 bg-white/95 backdrop-blur border-b border-slate-200/80 flex items-center justify-between gap-3 shrink-0">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <button type="button" onclick="backToMobileSidebar()" class="md:hidden p-2 -ml-1 rounded-full hover:bg-slate-100 text-slate-700 shrink-0">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
-              </svg>
-            </button>
-            <button type="button" onclick="openGroupInfoDrawer()" class="flex items-center gap-3 min-w-0 text-left group">
-              <div id="chat-header-avatar" class="w-10 h-10 rounded-full shrink-0"></div>
-              <div class="min-w-0">
-                <div class="flex items-center gap-1.5">
-                  <h3 id="chat-header-title" class="text-sm sm:text-base font-extrabold text-slate-900 truncate group-hover:text-[#0084FF] transition">Chat</h3>
-                  <span id="chat-header-badge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">GROUP</span>
-                </div>
-                <p id="chat-header-subtitle" class="text-[11px] font-medium text-emerald-600 truncate">Active in Live Store</p>
-              </div>
-            </button>
+      <div id="chat-active" style="display:none;flex-direction:column;height:100%;">
+        <div class="chat-header">
+          <button class="icon-btn back-btn" onclick="closeMobileChat()">←</button>
+          <div class="avatar sm" id="chat-avatar">GT</div>
+          <div class="chat-header-info">
+            <div class="title" id="chat-title">Conversation</div>
+            <div class="sub" id="chat-sub">Online</div>
           </div>
-
-          <div class="flex items-center gap-1.5 shrink-0">
-            <button type="button" onclick="openGroupInfoDrawer()" title="Group / Chat Info & Edit" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-sky-50 text-slate-700 hover:text-[#0084FF] text-xs font-bold flex items-center gap-1.5 transition">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-              </svg>
-              <span class="hidden sm:inline">Info / Edit</span>
-            </button>
-          </div>
-        </header>
-
-        <!-- Messages Scroll Container -->
-        <div id="chat-messages-container" class="flex-1 overflow-y-auto thin-scroll px-3 sm:px-6 py-4 space-y-3"></div>
-
-        <!-- Quick Emoji Picker Strip -->
-        <div id="chat-emoji-strip" class="hidden px-4 py-2 bg-white border-t border-slate-100 flex items-center gap-2 overflow-x-auto no-scrollbar">
-          <button type="button" onclick="appendEmojiToComposer('👍')" class="text-xl hover:scale-125 transition">👍</button>
-          <button type="button" onclick="appendEmojiToComposer('✅')" class="text-xl hover:scale-125 transition">✅</button>
-          <button type="button" onclick="appendEmojiToComposer('🔥')" class="text-xl hover:scale-125 transition">🔥</button>
-          <button type="button" onclick="appendEmojiToComposer('📊')" class="text-xl hover:scale-125 transition">📊</button>
-          <button type="button" onclick="appendEmojiToComposer('⚡')" class="text-xl hover:scale-125 transition">⚡</button>
-          <button type="button" onclick="appendEmojiToComposer('🙏')" class="text-xl hover:scale-125 transition">🙏</button>
-          <button type="button" onclick="appendEmojiToComposer('🎯')" class="text-xl hover:scale-125 transition">🎯</button>
-          <button type="button" onclick="appendEmojiToComposer('👏')" class="text-xl hover:scale-125 transition">👏</button>
         </div>
 
-        <!-- Floating Capsule Composer -->
-        <footer class="p-3 sm:px-5 sm:py-3.5 bg-white border-t border-slate-200/80 shrink-0">
-          <form onsubmit="handleSendThreadMessage(event)" class="flex items-center gap-1.5 sm:gap-2 bg-slate-100 rounded-full px-2.5 sm:px-3 py-1.5 border border-slate-200/80 focus-within:border-[#0084FF] focus-within:bg-white transition">
-            <label title="Send Photo" class="p-2 rounded-full text-slate-500 hover:text-[#0084FF] hover:bg-sky-50 cursor-pointer transition shrink-0">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-              </svg>
-              <input type="file" accept="image/*" class="hidden" onchange="handleImageUploadMessage(event)" />
-            </label>
-            <label title="Send File (PDF, Excel, Doc, ZIP)" class="p-2 rounded-full text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 cursor-pointer transition shrink-0">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/>
-              </svg>
-              <input type="file" class="hidden" onchange="handleFileUploadMessage(event)" />
-            </label>
-            <button type="button" onclick="toggleChatEmojiStrip()" class="p-2 rounded-full text-slate-500 hover:text-amber-500 hover:bg-amber-50 transition shrink-0">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-              </svg>
-            </button>
-            <input id="thread-message-input" type="text" placeholder="Write a message to Live Store..." class="flex-1 bg-transparent text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none py-1.5 min-w-0" />
-            <button type="submit" class="w-9 h-9 rounded-full bg-[#0084FF] hover:bg-[#0073E6] text-white flex items-center justify-center shadow-sm shrink-0 transition active:scale-95">
-              <svg class="w-4 h-4 translate-x-0.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
-              </svg>
-            </button>
-          </form>
-        </footer>
+        <div class="messages-area" id="messages-area"></div>
+
+        <div class="composer">
+          <label class="icon-btn" title="Send Photo" style="cursor:pointer;">
+            🖼️
+            <input type="file" accept="image/*" style="display:none;" onchange="handleAttachment(event, 'image')" />
+          </label>
+          <label class="icon-btn" title="Send File" style="cursor:pointer;">
+            📎
+            <input type="file" style="display:none;" onchange="handleAttachment(event, 'file')" />
+          </label>
+          <input type="text" id="msg-input" placeholder="Type a message..." onkeydown="if(event.key==='Enter') sendMessage()" />
+          <button class="icon-btn" style="background:var(--primary);color:#fff;" onclick="sendMessage()">➤</button>
+        </div>
       </div>
     </main>
+  </div>
 
-    <!-- =================================================================== -->
-    <!-- 3. SLIDE-OVER GROUP / CHAT INFO & EDIT DRAWER                       -->
-    <!-- =================================================================== -->
-    <div id="group-info-drawer" class="hidden fixed inset-0 z-40 bg-slate-900/35 backdrop-blur-[1px] justify-end">
-      <div class="w-full max-w-md bg-white h-full shadow-2xl flex flex-col overflow-hidden">
-        <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
-          <h3 class="text-base font-extrabold text-slate-900">Group &amp; Chat Info</h3>
-          <button type="button" onclick="closeGroupInfoDrawer()" class="p-2 rounded-full hover:bg-slate-100 text-slate-500">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-          </button>
+  <!-- NEW CHAT MODAL -->
+  <div class="modal-backdrop" id="new-chat-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>New Chat</h3>
+        <button class="icon-btn" onclick="closeModal('new-chat-modal')">✕</button>
+      </div>
+      <div class="directory-list" id="new-chat-directory"></div>
+    </div>
+  </div>
+
+  <!-- GROUP MODAL -->
+  <div class="modal-backdrop" id="group-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>New Group / Channel</h3>
+        <button class="icon-btn" onclick="closeModal('group-modal')">✕</button>
+      </div>
+      <div class="form-group">
+        <label>Group Name</label>
+        <input type="text" class="form-input" id="group-name-input" placeholder="e.g. GT Sell Reports" />
+      </div>
+      <div class="form-group">
+        <label>Description</label>
+        <input type="text" class="form-input" id="group-desc-input" placeholder="Optional group description" />
+      </div>
+      <div class="form-group">
+        <label>Invite Members</label>
+        <div class="directory-list" id="group-member-list" style="max-height:160px;"></div>
+      </div>
+      <button class="btn-primary" onclick="createGroupConversation()">Create Group</button>
+    </div>
+  </div>
+
+  <!-- PROFILE & OWNER SETTINGS MODAL -->
+  <div class="modal-backdrop" id="profile-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Profile Settings</h3>
+        <button class="icon-btn" onclick="closeModal('profile-modal')">✕</button>
+      </div>
+      <div class="form-group">
+        <label>Display Name</label>
+        <input type="text" class="form-input" id="prof-name" />
+      </div>
+      <div class="form-group">
+        <label>Role / Title</label>
+        <select class="form-input" id="prof-role">
+          <option value="Manager">Manager</option>
+          <option value="Floor incharge">Floor incharge</option>
+          <option value="Executive">Executive</option>
+          <option value="MD">MD</option>
+          <option value="Assistant manager">Assistant manager</option>
+          <option value="HR">HR</option>
+          <option value="Accountan">Accountan</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>New Password (optional)</label>
+        <input type="password" class="form-input" id="prof-password" placeholder="Leave blank to keep current" />
+      </div>
+      <button class="btn-primary" onclick="saveProfileSettings()">Save Changes</button>
+
+      <!-- OWNER ONLY LIVE STORE / GOOGLE SHEET SYNC -->
+      <div class="owner-cloud-box" id="owner-cloud-box" style="display:none;">
+        <div class="owner-cloud-badge">● LIVE STORE • OWNER ONLY</div>
+        <div class="form-group" style="margin-bottom:8px;">
+          <label>Google Sheet Web App URL</label>
+          <input type="text" class="form-input" id="gsheet-webapp-url" style="font-size:12px;" />
         </div>
-
-        <div class="flex-1 overflow-y-auto thin-scroll p-5 space-y-5">
-          <!-- Avatar + Name + Edit Trigger -->
-          <div class="text-center">
-            <div id="gi-avatar-preview" class="w-20 h-20 mx-auto mb-3"></div>
-            <div class="flex items-center justify-center gap-2">
-              <h4 id="gi-title-display" class="text-lg font-extrabold text-slate-900">Group Name</h4>
-              <button type="button" onclick="toggleGroupInfoEdit()" title="Edit Group Info, Emoji & Photo" class="p-1.5 rounded-full hover:bg-slate-100 text-slate-500 hover:text-[#0084FF]">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
-              </button>
-            </div>
-            <p id="gi-subtitle-display" class="text-xs text-slate-500 mt-0.5">Members • Live Store</p>
-            <p id="gi-desc-display" class="text-xs text-slate-600 mt-2">Add a description</p>
-          </div>
-
-          <!-- Inline Edit Form (Name, Description, Emoji, Profile Photo) -->
-          <div id="gi-edit-panel" class="hidden p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
-            <div>
-              <label class="block text-[11px] font-bold text-slate-600 mb-1">Group / Chat Name</label>
-              <input id="gi-edit-name" type="text" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-sm font-semibold focus:border-[#0084FF] focus:outline-none" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-bold text-slate-600 mb-1">Description</label>
-              <input id="gi-edit-desc" type="text" placeholder="Enter description..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-sm focus:border-[#0084FF] focus:outline-none" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-bold text-slate-600 mb-1">Choose Group Emoji</label>
-              <div class="flex flex-wrap gap-1.5">
-                <button type="button" onclick="setGroupDraftEmoji('')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-bold text-slate-600">None</button>
-                <button type="button" onclick="setGroupDraftEmoji('📊')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-base">📊</button>
-                <button type="button" onclick="setGroupDraftEmoji('🔥')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-base">🔥</button>
-                <button type="button" onclick="setGroupDraftEmoji('⚡')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-base">⚡</button>
-                <button type="button" onclick="setGroupDraftEmoji('🏢')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-base">🏢</button>
-                <button type="button" onclick="setGroupDraftEmoji('📢')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-base">📢</button>
-                <button type="button" onclick="setGroupDraftEmoji('🎯')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-base">🎯</button>
-              </div>
-            </div>
-            <div>
-              <label class="block text-[11px] font-bold text-slate-600 mb-1">Group Profile Photo</label>
-              <div class="flex items-center gap-2">
-                <label class="px-3 py-2 rounded-xl bg-white border border-slate-200 hover:border-[#0084FF] text-xs font-bold text-slate-700 cursor-pointer">
-                  Upload Photo
-                  <input type="file" accept="image/*" class="hidden" onchange="handleGroupPhotoUpload(event)" />
-                </label>
-                <button type="button" onclick="clearGroupDraftPhoto()" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-rose-600">Remove Photo</button>
-              </div>
-            </div>
-            <div class="flex justify-end gap-2 pt-1">
-              <button type="button" onclick="toggleGroupInfoEdit(false)" class="px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-200">Cancel</button>
-              <button type="button" onclick="saveGroupInfoEdits()" class="px-4 py-1.5 rounded-xl bg-[#0084FF] text-white text-xs font-bold">Save Changes</button>
-            </div>
-          </div>
-
-          <!-- Mute & Search Quick Actions -->
-          <div class="grid grid-cols-2 gap-2.5">
-            <button type="button" onclick="toggleMuteCurrentConv()" class="p-3 rounded-2xl bg-slate-50 hover:bg-slate-100 border border-slate-200/70 flex flex-col items-center gap-1 transition">
-              <svg class="w-5 h-5 text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
-              <span id="gi-mute-label" class="text-xs font-bold text-slate-800">Mute</span>
-            </button>
-            <button type="button" onclick="closeGroupInfoDrawer()" class="p-3 rounded-2xl bg-slate-50 hover:bg-slate-100 border border-slate-200/70 flex flex-col items-center gap-1 transition">
-              <svg class="w-5 h-5 text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/></svg>
-              <span class="text-xs font-bold text-slate-800">Search</span>
-            </button>
-          </div>
-
-          <!-- Manage Group & Invite Link -->
-          <div class="rounded-2xl border border-slate-200/80 divide-y divide-slate-100">
-            <div class="p-3.5 flex items-center justify-between">
-              <div>
-                <p class="text-sm font-bold text-slate-900">Invite link</p>
-                <p id="gi-invite-link-text" class="text-[11px] text-slate-500 truncate max-w-[230px]">Share link to invite team</p>
-              </div>
-              <button type="button" onclick="copyCurrentInviteLink()" class="px-3 py-1.5 rounded-xl bg-sky-50 text-[#0084FF] text-xs font-bold hover:bg-sky-100">
-                Copy Link
-              </button>
-            </div>
-          </div>
-
-          <!-- Members Section -->
-          <div>
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Members</span>
-              <button type="button" onclick="openInviteMoreMembers()" class="text-xs font-bold text-[#0084FF] hover:underline">+ Add people</button>
-            </div>
-            <div id="gi-members-list" class="space-y-2"></div>
-          </div>
+        <div style="font-size:11px;color:#065f46;margin-bottom:8px;" id="gsheet-status">Connected</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn-secondary" onclick="saveGoogleSheetUrl()">Save URL</button>
+          <button type="button" class="btn-secondary" onclick="syncToGoogleSheet(false)">Sync Now</button>
+          <button type="button" class="btn-secondary" onclick="loadFromGoogleSheet(false)">Reload Sheet</button>
         </div>
+      </div>
+
+      <div style="margin-top:16px;display:flex;justify-content:flex-end;">
+        <button class="btn-danger" onclick="signOut()">Sign out</button>
       </div>
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- 4. CREATE GROUP & CHALLENGE MODAL (WITH INVITE SELECTION)             -->
-  <!-- ===================================================================== -->
-  <div id="group-challenge-modal" class="hidden fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden">
-      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
-        <h3 id="gc-modal-title" class="text-base font-extrabold text-slate-900">Create Group &amp; Invite</h3>
-        <button type="button" onclick="closeGroupChallengeModal()" class="p-1.5 rounded-full hover:bg-slate-100 text-slate-500">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-        </button>
-      </div>
-
-      <form onsubmit="handleCreateGroupOrChallenge(event)" class="p-5 space-y-3.5 max-h-[82dvh] overflow-y-auto thin-scroll">
-        <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-2xl">
-          <button id="gc-type-group" type="button" onclick="setGcModalType('group')" class="py-2 rounded-xl bg-white text-slate-900 font-bold text-xs shadow-xs">Team Group</button>
-          <button id="gc-type-challenge" type="button" onclick="setGcModalType('challenge')" class="py-2 rounded-xl text-slate-500 font-bold text-xs">Challenge / Channel</button>
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Name</label>
-          <input id="gc-name-input" type="text" required placeholder="e.g. Floor A Daily Target" class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 text-sm focus:border-[#0084FF] focus:outline-none" />
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Description / Goal</label>
-          <input id="gc-desc-input" type="text" placeholder="Optional details or challenge rule..." class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 text-sm focus:border-[#0084FF] focus:outline-none" />
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Group Emoji &amp; Photo</label>
-          <div class="flex items-center gap-2 flex-wrap">
-            <button type="button" onclick="selectGcEmoji('📊')" class="px-2.5 py-1.5 rounded-xl border border-slate-200 text-base">📊</button>
-            <button type="button" onclick="selectGcEmoji('🔥')" class="px-2.5 py-1.5 rounded-xl border border-slate-200 text-base">🔥</button>
-            <button type="button" onclick="selectGcEmoji('⚡')" class="px-2.5 py-1.5 rounded-xl border border-slate-200 text-base">⚡</button>
-            <button type="button" onclick="selectGcEmoji('🎯')" class="px-2.5 py-1.5 rounded-xl border border-slate-200 text-base">🎯</button>
-            <label class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-sky-50 text-xs font-bold text-slate-700 cursor-pointer">
-              Upload Photo
-              <input type="file" accept="image/*" class="hidden" onchange="handleGcPhotoUpload(event)" />
-            </label>
-            <span id="gc-selected-badge" class="text-xs font-bold text-[#0084FF]"></span>
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1.5">Invite Live Store Members</label>
-          <div id="gc-invite-members-list" class="max-h-40 overflow-y-auto thin-scroll space-y-1.5 border border-slate-200 rounded-2xl p-2.5 bg-slate-50"></div>
-        </div>
-
-        <button type="submit" class="w-full py-3 rounded-2xl bg-[#0084FF] hover:bg-[#0073E6] text-white font-bold text-sm shadow-lg shadow-sky-500/25">
-          Create &amp; Send Invites
-        </button>
-      </form>
-    </div>
-  </div>
-
-  <!-- ===================================================================== -->
-  <!-- 5. USER PROFILE SETTINGS, PHOTO & PASSWORD CHANGE MODAL               -->
-  <!-- ===================================================================== -->
-  <div id="profile-settings-modal" class="hidden fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden">
-      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
-        <h3 class="text-base font-extrabold text-slate-900">Edit Profile &amp; Password</h3>
-        <button type="button" onclick="closeProfileSettingsModal()" class="p-1.5 rounded-full hover:bg-slate-100 text-slate-500">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-        </button>
-      </div>
-
-      <div class="p-5 space-y-4 max-h-[82dvh] overflow-y-auto thin-scroll">
-        <div id="profile-feedback-box" class="hidden px-3.5 py-2 rounded-xl text-xs font-bold"></div>
-
-        <!-- Profile Photo Upload -->
-        <div class="flex items-center gap-4">
-          <div id="profile-modal-avatar" class="w-16 h-16 rounded-full shrink-0"></div>
-          <div class="space-y-1.5">
-            <label class="inline-block px-3.5 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-[#0084FF] text-xs font-bold cursor-pointer">
-              Upload Profile Photo
-              <input type="file" accept="image/*" class="hidden" onchange="handleProfilePhotoFile(event)" />
-            </label>
-            <button type="button" onclick="removeProfileDraftPhoto()" class="block text-[11px] font-bold text-rose-500 hover:underline">Remove photo</button>
-          </div>
-        </div>
-
-        <form onsubmit="handleSaveProfileDetails(event)" class="space-y-3">
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Full Name</label>
-            <input id="prof-edit-name" type="text" required class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 text-sm focus:border-[#0084FF] focus:outline-none" />
-          </div>
-          <div class="grid grid-cols-2 gap-2.5">
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Role / Title</label>
-              <select id="prof-edit-role" class="w-full px-3 py-2.5 rounded-2xl border border-slate-200 text-sm bg-white focus:border-[#0084FF] focus:outline-none">
-                <option value="Manager">Manager</option>
-                <option value="Floor incharge">Floor incharge</option>
-                <option value="Executive">Executive</option>
-                <option value="MD">MD</option>
-                <option value="Assistant manager">Assistant manager</option>
-                <option value="HR">HR</option>
-                <option value="Accountan">Accountan</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Status</label>
-              <select id="prof-edit-status" class="w-full px-3 py-2.5 rounded-2xl border border-slate-200 text-sm bg-white focus:border-[#0084FF] focus:outline-none">
-                <option value="Online">Online</option>
-                <option value="On Floor">On Floor</option>
-                <option value="Busy">Busy</option>
-              </select>
-            </div>
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Email</label>
-            <input id="prof-edit-email" type="email" required class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 text-sm focus:border-[#0084FF] focus:outline-none" />
-          </div>
-          <button type="submit" class="w-full py-2.5 rounded-2xl bg-[#0084FF] text-white text-xs font-bold shadow-md shadow-sky-500/20">
-            Save Profile Changes
-          </button>
-        </form>
-
-        <!-- Password Change Section -->
-        <form onsubmit="handleChangePassword(event)" class="pt-3 border-t border-slate-100 space-y-2.5">
-          <p class="text-xs font-extrabold text-slate-800">Change Password</p>
-          <input id="prof-old-password" type="password" required placeholder="Current password" class="w-full px-3.5 py-2 rounded-2xl border border-slate-200 text-sm focus:border-[#0084FF] focus:outline-none" />
-          <input id="prof-new-password" type="password" required minlength="4" placeholder="New password (min 4 chars)" class="w-full px-3.5 py-2 rounded-2xl border border-slate-200 text-sm focus:border-[#0084FF] focus:outline-none" />
-          <button type="submit" class="w-full py-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">
-            Update Password
-          </button>
-        </form>
-
-        <!-- OWNER-ONLY LIVE STORE & CLOUD SYNC SECTION (HIDDEN FROM OTHER USERS) -->
-        <div id="owner-cloud-controls" class="hidden pt-3 border-t border-slate-100">
-          <div class="p-3.5 rounded-2xl bg-emerald-50/80 border border-emerald-200 flex items-center justify-between gap-2">
-            <div class="min-w-0">
-              <div class="flex items-center gap-1.5">
-                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                <p class="text-xs font-extrabold text-emerald-900">LIVE STORE &amp; Cloud Sync</p>
-              </div>
-              <p class="text-[11px] text-emerald-700 mt-0.5">Owner only • Manage Firebase &amp; Google Sheet</p>
-            </div>
-            <button type="button" onclick="closeProfileSettingsModal(); openCloudStoreModal();" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shrink-0 shadow-xs transition">
-              Cloud
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Firebase Compat SDKs (Non-blocking for Live Cloud Store Sync) -->
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-
-  <!-- ===================================================================== -->
-  <!-- APPLICATION LOGIC (PERSONAL LIVE STORE + FULL INTERACTIVITY)          -->
-  <!-- ===================================================================== -->
   <script>
-    const STORE_USERS_KEY = 'gt_personal_live_store_users_v2';
-    const STORE_CONVS_KEY = 'gt_personal_live_store_convs_v2';
-    const STORE_SESSION_KEY = 'gt_personal_live_store_session_v2';
-    const STORE_CLOUD_CFG_KEY = 'gt_personal_live_cloud_cfg_v1';
-    const STORE_GSHEET_URL_KEY = 'gt_personal_gsheet_url_v1';
-    const DEFAULT_GSHEET_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbzRK9nopfIMs14YDo0i-eBXfqR5na3bofrKSoStLtQtxxOCt_s8QuJxyJJR67Iucp5Q/exec';
+    const STORE_USERS_KEY = 'gt_live_store_users_v2';
+    const STORE_CONVS_KEY = 'gt_live_store_convs_v2';
+    const STORE_SESSION_KEY = 'gt_live_store_session_v2';
+    const STORE_GSHEET_KEY = 'gt_live_store_gsheet_url';
+    const DEFAULT_GSHEET_URL = 'https://script.google.com/macros/s/AKfycbzRK9nopfIMs14YDo0i-eBXfqR5na3bofrKSoStLtQtxxOCt_s8QuJxyJJR67Iucp5Q/exec';
 
-    let cloudDb = null;
-    let isCloudConnected = false;
+    let storeAccounts = [];
+    let conversations = [];
+    let activeFilter = 'All';
+    let gsheetPollTimer = null;
+
+    const appState = {
+      isAuthenticated: false,
+      currentUser: null,
+      activeConversationId: null
+    };
+
+    function formatTimeNow() {
+      return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function showBannerToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    function getInitials(name) {
+      if (!name) return 'GT';
+      const parts = String(name).trim().split(/\s+/);
+      return ((parts[0]?.[0] || '') + (parts[1]?.[0] || parts[0]?.[1] || '')).toUpperCase() || 'GT';
+    }
 
     function readStoreUsers() {
       try {
         const raw = window.localStorage.getItem(STORE_USERS_KEY);
-        const parsed = raw ? JSON.parse(raw) : [];
-        return Array.isArray(parsed) ? parsed : [];
-      } catch (e) {
-        return [];
-      }
-    }
-
-    function writeStoreUsers(list) {
-      try {
-        window.localStorage.setItem(STORE_USERS_KEY, JSON.stringify(list));
-      } catch (e) {
-        console.warn('Store write warning:', e);
-      }
-      if (isCloudConnected && cloudDb) {
-        list.forEach(u => {
-          cloudDb.collection('gt_live_users').doc(u.id).set(u, { merge: true }).catch(() => {});
-        });
-      }
-      if (getGoogleSheetUrl()) {
-        syncAllToGoogleSheet(true);
-      }
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) { return []; }
     }
 
     function readStoreConvs() {
       try {
         const raw = window.localStorage.getItem(STORE_CONVS_KEY);
-        const parsed = raw ? JSON.parse(raw) : [];
-        return Array.isArray(parsed) ? parsed : [];
-      } catch (e) {
-        return [];
-      }
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) { return []; }
+    }
+
+    function writeStoreUsers(list) {
+      storeAccounts = Array.isArray(list) ? list : [];
+      try { window.localStorage.setItem(STORE_USERS_KEY, JSON.stringify(storeAccounts)); } catch (e) {}
+      updateStoreAccountHint();
+      syncToGoogleSheet(true);
     }
 
     function writeStoreConvs(list) {
-      try {
-        window.localStorage.setItem(STORE_CONVS_KEY, JSON.stringify(list));
-      } catch (e) {
-        console.warn('Store write warning:', e);
-      }
-      if (isCloudConnected && cloudDb) {
-        list.forEach(c => {
-          cloudDb.collection('gt_live_conversations').doc(c.id).set(c, { merge: true }).catch(() => {});
-        });
-      }
-      if (getGoogleSheetUrl()) {
-        syncAllToGoogleSheet(true);
-      }
-    }
-
-    function writeSessionId(uid) {
-      try {
-        if (uid) {
-          window.localStorage.setItem(STORE_SESSION_KEY, uid);
-        } else {
-          window.localStorage.removeItem(STORE_SESSION_KEY);
-        }
-      } catch (e) {}
+      conversations = Array.isArray(list) ? list : [];
+      try { window.localStorage.setItem(STORE_CONVS_KEY, JSON.stringify(conversations)); } catch (e) {}
+      syncToGoogleSheet(true);
     }
 
     function readSessionId() {
+      try { return window.localStorage.getItem(STORE_SESSION_KEY); } catch (e) { return null; }
+    }
+
+    function saveSessionId(uid) {
       try {
-        return window.localStorage.getItem(STORE_SESSION_KEY);
+        if (uid) window.localStorage.setItem(STORE_SESSION_KEY, uid);
+        else window.localStorage.removeItem(STORE_SESSION_KEY);
+      } catch (e) {}
+    }
+
+    function getGoogleSheetUrl() {
+      try {
+        return window.localStorage.getItem(STORE_GSHEET_KEY) || DEFAULT_GSHEET_URL;
       } catch (e) {
-        return null;
+        return DEFAULT_GSHEET_URL;
       }
     }
 
-    // State initialized strictly from Live Store (zero hardcoded dummy accounts)
-    let storeAccounts = readStoreUsers();
-    let conversations = readStoreConvs();
-
-    const appState = {
-      isAuthenticated: false,
-      currentUser: null,
-      activeConversationId: null,
-      lastConversationId: null,
-      activeFilter: 'all',
-      searchQuery: '',
-      newChatQuery: '',
-      groupInfoEditing: false,
-      groupDraftEmoji: '',
-      groupDraftPhoto: ''
-    };
-
-    // Listen for live cross-tab updates in the Personal Live Store
-    window.addEventListener('storage', (ev) => {
-      if (ev.key === STORE_USERS_KEY) {
-        storeAccounts = readStoreUsers();
-        if (appState.isAuthenticated) {
-          const freshMe = storeAccounts.find(u => u.id === appState.currentUser?.id);
-          if (freshMe) {
-            appState.currentUser = freshMe;
-            renderSignedInUser();
-          }
-          renderActiveDesks();
-          renderNewChatDirectory();
-        }
-      }
-      if (ev.key === STORE_CONVS_KEY) {
-        conversations = readStoreConvs();
-        if (appState.isAuthenticated) {
-          renderFilterTabs();
-          renderConversationList();
-          if (appState.activeConversationId) {
-            const activeConv = conversations.find(c => c.id === appState.activeConversationId);
-            if (activeConv) renderChatMessages(activeConv);
-          }
-        }
-      }
-    });
-
-    function showBannerToast(msg) {
-      const el = document.getElementById('banner-toast');
+    function updateGoogleSheetStatus(msg, ok) {
+      const el = document.getElementById('gsheet-status');
       if (!el) return;
       el.textContent = msg;
-      el.classList.remove('opacity-0', 'translate-y-2', 'pointer-events-none');
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => {
-        el.classList.add('opacity-0', 'translate-y-2', 'pointer-events-none');
-      }, 2600);
+      el.style.color = ok ? '#065f46' : '#b45309';
     }
 
-    function getInitials(name) {
-      const clean = (name || 'GT').trim();
-      const parts = clean.split(/\s+/);
-      if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
-      return clean.slice(0, 2).toUpperCase();
+    function saveGoogleSheetUrl() {
+      const input = document.getElementById('gsheet-webapp-url');
+      if (!input) return;
+      const url = input.value.trim();
+      try { window.localStorage.setItem(STORE_GSHEET_KEY, url); } catch (e) {}
+      updateGoogleSheetStatus('URL saved & syncing enabled.', true);
+      showBannerToast('Google Sheet URL saved');
+      syncToGoogleSheet(false);
     }
 
-    function buildAvatarHtml(opts) {
-      const { name, photoUrl, emoji, bgClass = 'bg-gradient-to-br from-[#0099FF] to-[#0062E6]', online = false, sizeClass = 'w-11 h-11 text-sm' } = opts || {};
-      const dot = online
-        ? '<span class="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-500 border-2 border-white"></span>'
-        : '';
-      if (photoUrl) {
-        return `<div class="relative ${sizeClass} rounded-full overflow-hidden shrink-0 bg-slate-200 border border-slate-200">
-          <img src="${photoUrl}" alt="${name || 'Avatar'}" class="w-full h-full object-cover" />
-          ${dot}
-        </div>`;
-      }
-      if (emoji) {
-        return `<div class="relative ${sizeClass} rounded-full bg-sky-50 border border-sky-200 flex items-center justify-center shrink-0">
-          <span class="text-lg leading-none">${emoji}</span>
-          ${dot}
-        </div>`;
-      }
-      return `<div class="relative ${sizeClass} rounded-full ${bgClass} text-white font-extrabold flex items-center justify-center shrink-0 shadow-xs">
-        <span>${getInitials(name)}</span>
-        ${dot}
-      </div>`;
+    function syncToGoogleSheet(silent = true) {
+      const url = getGoogleSheetUrl();
+      if (!url) return;
+      fetch(url, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ users: storeAccounts, conversations })
+      })
+        .then(() => {
+          if (!silent) {
+            updateGoogleSheetStatus('Synced at ' + formatTimeNow(), true);
+            showBannerToast('Synced to Google Sheet');
+          }
+        })
+        .catch(() => {
+          if (!silent) {
+            updateGoogleSheetStatus('Sync failed. Check connection.', false);
+          }
+        });
     }
 
-    // ---------------------------------------------------------------------
-    // AUTHENTICATION (SIGN IN & CREATE ACCOUNT IN LIVE STORE)
-    // ---------------------------------------------------------------------
-    function switchAuthMode(mode) {
-      const signInForm = document.getElementById('signin-form');
-      const signUpForm = document.getElementById('signup-form');
-      const tabSignIn = document.getElementById('tab-signin');
-      const tabSignUp = document.getElementById('tab-signup');
-      const errBox = document.getElementById('auth-error-box');
-      if (errBox) errBox.classList.add('hidden');
-
-      if (mode === 'signup') {
-        signInForm.classList.add('hidden');
-        signUpForm.classList.remove('hidden');
-        tabSignUp.className = 'py-2.5 text-sm font-bold rounded-xl bg-white text-slate-900 shadow-sm transition';
-        tabSignIn.className = 'py-2.5 text-sm font-bold rounded-xl text-slate-500 hover:text-slate-800 transition';
-      } else {
-        signUpForm.classList.add('hidden');
-        signInForm.classList.remove('hidden');
-        tabSignIn.className = 'py-2.5 text-sm font-bold rounded-xl bg-white text-slate-900 shadow-sm transition';
-        tabSignUp.className = 'py-2.5 text-sm font-bold rounded-xl text-slate-500 hover:text-slate-800 transition';
-      }
+    function loadFromGoogleSheet(silent = false) {
+      const url = getGoogleSheetUrl();
+      if (!url) return;
+      if (!silent) updateGoogleSheetStatus('Loading from Google Sheet...', false);
+      fetch(url, { method: 'GET', redirect: 'follow' })
+        .then(r => {
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          return r.text();
+        })
+        .then(text => {
+          let data = null;
+          try { data = JSON.parse(text); } catch (e) { throw new Error('Invalid JSON'); }
+          if (!data || typeof data !== 'object') return;
+          if (Array.isArray(data.users) && data.users.length > 0) {
+            storeAccounts = data.users;
+            try { window.localStorage.setItem(STORE_USERS_KEY, JSON.stringify(storeAccounts)); } catch (e) {}
+          }
+          if (Array.isArray(data.conversations)) {
+            conversations = data.conversations;
+            try { window.localStorage.setItem(STORE_CONVS_KEY, JSON.stringify(conversations)); } catch (e) {}
+          }
+          updateStoreAccountHint();
+          if (appState.isAuthenticated) {
+            const freshMe = storeAccounts.find(u => u.id === appState.currentUser?.id);
+            if (freshMe) {
+              appState.currentUser = freshMe;
+              renderSignedInUser();
+            }
+            renderActiveDesks();
+            renderConversationList();
+            if (appState.activeConversationId) {
+              const activeConv = conversations.find(c => c.id === appState.activeConversationId);
+              if (activeConv) renderChatMessages(activeConv);
+            }
+          }
+          if (!silent) {
+            updateGoogleSheetStatus('Loaded at ' + formatTimeNow(), true);
+            showBannerToast('Data loaded from Google Sheet');
+          }
+        })
+        .catch(() => {
+          if (!silent) {
+            updateGoogleSheetStatus('Could not read Sheet. Set Access to "Anyone".', false);
+            showBannerToast('Failed to load from Sheet');
+          }
+        });
     }
 
-    function showAuthFeedback(msg, isError = true) {
-      const box = document.getElementById('auth-error-box');
-      if (!box) return;
-      box.textContent = msg;
-      box.className = isError
-        ? 'mb-4 px-3.5 py-2.5 rounded-2xl text-xs font-semibold border bg-rose-50 text-rose-700 border-rose-200'
-        : 'mb-4 px-3.5 py-2.5 rounded-2xl text-xs font-semibold border bg-emerald-50 text-emerald-700 border-emerald-200';
-      box.classList.remove('hidden');
+    function updateStoreAccountHint() {
+      const el = document.getElementById('store-account-hint');
+      if (!el) return;
+      el.textContent = storeAccounts.length + (storeAccounts.length === 1 ? ' account in Live Store' : ' accounts in Live Store');
     }
 
-    function handleSignUpSubmit(e) {
-      e.preventDefault();
-      storeAccounts = readStoreUsers();
-
-      const name = document.getElementById('signup-name').value.trim();
-      const rawUser = document.getElementById('signup-username').value.trim().replace(/^@+/, '').toLowerCase();
-      const role = document.getElementById('signup-role').value;
-      const email = document.getElementById('signup-email').value.trim().toLowerCase();
-      const password = document.getElementById('signup-password').value;
-
-      if (!name || !rawUser || !email || !password) {
-        showAuthFeedback('Please fill in all fields.');
-        return;
-      }
-
-      const duplicate = storeAccounts.find(u => u.email.toLowerCase() === email || u.username.toLowerCase() === rawUser);
-      if (duplicate) {
-        showAuthFeedback('An account with this email or username already exists in your Live Store.');
-        return;
-      }
-
-      const newAccount = {
-        id: 'usr_' + Date.now(),
-        name,
-        username: rawUser,
-        role,
-        email,
-        password,
-        status: 'Online',
-        photoUrl: '',
-        createdAt: Date.now()
-      };
-
-      storeAccounts.push(newAccount);
-      writeStoreUsers(storeAccounts);
-      enterWorkspaceWithUser(newAccount);
-      showBannerToast('Account saved to Personal Live Store');
+    function switchAuthTab(tab) {
+      document.getElementById('tab-signin').classList.toggle('active', tab === 'signin');
+      document.getElementById('tab-signup').classList.toggle('active', tab === 'signup');
+      document.getElementById('signin-form').style.display = tab === 'signin' ? 'block' : 'none';
+      document.getElementById('signup-form').style.display = tab === 'signup' ? 'block' : 'none';
     }
 
     function handleSignInSubmit(e) {
       e.preventDefault();
-      storeAccounts = readStoreUsers();
-
-      const identifier = document.getElementById('signin-identifier').value.trim().toLowerCase().replace(/^@+/, '');
-      const password = document.getElementById('signin-password').value;
-
-      if (storeAccounts.length === 0) {
-        showAuthFeedback('No accounts exist in your Live Store yet. Click "Create Account" first.');
-        return;
-      }
-
-      const matched = storeAccounts.find(
-        u => (u.email.toLowerCase() === identifier || u.username.toLowerCase() === identifier) && u.password === password
+      const id = document.getElementById('signin-id').value.trim().toLowerCase();
+      const pw = document.getElementById('signin-password').value;
+      const user = storeAccounts.find(u =>
+        ((u.email || '').toLowerCase() === id || (u.name || '').toLowerCase() === id) && u.password === pw
       );
-
-      if (!matched) {
-        showAuthFeedback('Invalid email/username or password in Live Store.');
+      if (!user) {
+        showBannerToast('Invalid username/email or password');
         return;
       }
-
-      enterWorkspaceWithUser(matched);
-      showBannerToast(`Welcome back, ${matched.name}`);
+      enterWorkspaceWithUser(user);
     }
 
-    function enterWorkspaceWithUser(userObj) {
+    function handleSignUpSubmit(e) {
+      e.preventDefault();
+      const name = document.getElementById('signup-name').value.trim();
+      const email = document.getElementById('signup-email').value.trim().toLowerCase();
+      const role = document.getElementById('signup-role').value;
+      const password = document.getElementById('signup-password').value;
+      if (storeAccounts.some(u => (u.email || '').toLowerCase() === email)) {
+        showBannerToast('Account already exists');
+        return;
+      }
+      const isOwner = storeAccounts.length === 0;
+      const newUser = {
+        id: 'u_' + Date.now(),
+        name,
+        email,
+        role,
+        password,
+        isOwner,
+        createdAt: new Date().toISOString()
+      };
+      writeStoreUsers([...storeAccounts, newUser]);
+      showBannerToast('Account created!');
+      enterWorkspaceWithUser(newUser);
+    }
+
+    function enterWorkspaceWithUser(user) {
       appState.isAuthenticated = true;
-      appState.currentUser = userObj;
-      writeSessionId(userObj.id);
-
-      document.getElementById('auth-gate').classList.add('hidden');
-      document.getElementById('messenger-app').classList.remove('hidden');
-
+      appState.currentUser = user;
+      saveSessionId(user.id);
+      document.getElementById('auth-gate').style.display = 'none';
+      document.getElementById('app-shell').classList.add('visible');
       renderSignedInUser();
       renderActiveDesks();
       renderFilterTabs();
       renderConversationList();
-      syncResumeWorkspace();
     }
 
-    function handleSignOut() {
+    function signOut() {
       appState.isAuthenticated = false;
       appState.currentUser = null;
       appState.activeConversationId = null;
-      writeSessionId(null);
-
-      document.getElementById('messenger-app').classList.add('hidden');
-      document.getElementById('auth-gate').classList.remove('hidden');
-      updateStoreAccountHint();
+      saveSessionId(null);
+      closeModal('profile-modal');
+      document.getElementById('app-shell').classList.remove('visible');
+      document.getElementById('app-shell').classList.remove('chat-open');
+      document.getElementById('auth-gate').style.display = 'flex';
+      showBannerToast('Signed out');
     }
 
-    function updateStoreAccountHint() {
-      const hint = document.getElementById('store-account-hint');
-      if (!hint) return;
-      const count = storeAccounts.length;
-      hint.innerHTML = count > 0
-        ? `<span class="font-bold text-emerald-600">${count} account(s)</span> active in your Personal Live Store.`
-        : `No accounts in Live Store yet. Click <button type="button" onclick="switchAuthMode('signup')" class="text-[#0084FF] font-bold underline">Create Account</button> to register.`;
-    }
-
-    // ---------------------------------------------------------------------
-    // RENDERING SIDEBAR, ACTIVE DESKS & FLOATING INBOX CARDS
-    // ---------------------------------------------------------------------
     function renderSignedInUser() {
       const u = appState.currentUser;
       if (!u) return;
-      document.getElementById('footer-user-name').textContent = u.name;
-      document.getElementById('footer-user-meta').textContent = `• ${u.status || 'Online'} • ${u.role}`;
-      document.getElementById('footer-user-avatar').innerHTML = buildAvatarHtml({
-        name: u.name,
-        photoUrl: u.photoUrl,
-        online: true,
-        sizeClass: 'w-11 h-11 text-sm'
-      });
+      document.getElementById('me-name').textContent = u.name;
+      document.getElementById('me-role').textContent = '● Online • ' + u.role;
+      document.getElementById('me-avatar').textContent = getInitials(u.name);
     }
 
     function renderActiveDesks() {
-      const strip = document.getElementById('active-desks-strip');
-      const countEl = document.getElementById('active-desks-count');
+      const strip = document.getElementById('active-desks');
       if (!strip) return;
-
       const others = storeAccounts.filter(u => u.id !== appState.currentUser?.id);
-      countEl.textContent = `${others.length} stored`;
-
       if (others.length === 0) {
-        strip.innerHTML = `<button type="button" onclick="openNewChatDrawer()" class="px-3 py-2 rounded-2xl bg-slate-50 border border-dashed border-slate-300 text-[11px] font-semibold text-slate-500 hover:border-[#0084FF] hover:text-[#0084FF] transition">
-          + Add team accounts or create a group
-        </button>`;
+        strip.innerHTML = '<span style="font-size:12px;color:#6b7280;padding:4px 2px;">No other accounts yet</span>';
         return;
       }
-
-      strip.innerHTML = others.map(user => `
-        <button type="button" onclick="startDirectChatWithUser('${user.id}')" class="flex flex-col items-center gap-1 p-1.5 rounded-2xl hover:bg-slate-50 shrink-0 w-16 transition">
-          ${buildAvatarHtml({ name: user.name, photoUrl: user.photoUrl, online: true, sizeClass: 'w-11 h-11 text-xs' })}
-          <span class="text-[11px] font-bold text-slate-700 truncate w-full text-center">${user.name.split(' ')[0]}</span>
+      strip.innerHTML = others.map(u => `
+        <button class="desk-chip" onclick="startDirectChat('${u.id}')">
+          <div class="avatar">${getInitials(u.name)}<span class="status-dot"></span></div>
+          <span>${u.name}</span>
         </button>
       `).join('');
     }
 
     function renderFilterTabs() {
-      const bar = document.getElementById('inbox-filter-pills');
-      if (!bar) return;
-      const unreadCount = conversations.filter(c => (c.unread || 0) > 0).length;
-      const tabs = [
-        { id: 'all', label: 'All' },
-        { id: 'unread', label: unreadCount > 0 ? `Unread (${unreadCount})` : 'Unread' },
-        { id: 'groups', label: 'Groups' },
-        { id: 'challenges', label: 'Challenges' },
-        { id: 'dms', label: 'DMs' }
-      ];
-
-      bar.innerHTML = tabs.map(t => {
-        const active = appState.activeFilter === t.id;
-        return `<button type="button" onclick="setInboxFilter('${t.id}')" class="px-3.5 py-1.5 rounded-full text-xs font-bold shrink-0 transition ${
-          active
-            ? 'bg-[#0084FF] text-white shadow-xs'
-            : 'bg-white text-slate-600 border border-slate-200/80 hover:bg-slate-100'
-        }">${t.label}</button>`;
-      }).join('');
+      const tabs = ['All', 'Groups', 'DMs'];
+      document.getElementById('filter-tabs').innerHTML = tabs.map(t => `
+        <button class="filter-pill ${activeFilter === t ? 'active' : ''}" onclick="setFilter('${t}')">${t}</button>
+      `).join('');
     }
 
-    function setInboxFilter(filterId) {
-      appState.activeFilter = filterId;
+    function setFilter(tab) {
+      activeFilter = tab;
       renderFilterTabs();
-      renderConversationList();
-    }
-
-    function handleInboxSearch(val) {
-      appState.searchQuery = val.trim().toLowerCase();
       renderConversationList();
     }
 
     function renderConversationList() {
-      const listEl = document.getElementById('conversation-card-list');
-      if (!listEl) return;
+      const listEl = document.getElementById('conv-list');
+      const q = (document.getElementById('search-input').value || '').trim().toLowerCase();
+      const meId = appState.currentUser?.id;
 
       let filtered = conversations.filter(c => {
-        if (appState.activeFilter === 'unread' && !(c.unread > 0)) return false;
-        if (appState.activeFilter === 'groups' && c.type !== 'group') return false;
-        if (appState.activeFilter === 'challenges' && c.type !== 'challenge') return false;
-        if (appState.activeFilter === 'dms' && c.type !== 'dm') return false;
-        if (appState.searchQuery) {
-          const hay = `${c.title} ${c.preview || ''} ${c.description || ''}`.toLowerCase();
-          if (!hay.includes(appState.searchQuery)) return false;
+        if (c.isGroup) {
+          if (activeFilter === 'DMs') return false;
+        } else {
+          if (activeFilter === 'Groups') return false;
+          if (Array.isArray(c.members) && !c.members.includes(meId)) return false;
         }
-        return true;
+        const title = getConversationTitle(c).toLowerCase();
+        return !q || title.includes(q);
       });
 
       if (filtered.length === 0) {
-        listEl.innerHTML = `
-          <div class="p-6 text-center bg-white rounded-3xl border border-dashed border-slate-200 mt-2">
-            <p class="text-sm font-bold text-slate-800">No conversations yet</p>
-            <p class="text-xs text-slate-500 mt-1 mb-3">Start a direct chat, team group, or floor challenge in your Live Store.</p>
-            <button type="button" onclick="openNewChatDrawer()" class="px-4 py-2 rounded-full bg-[#0084FF] text-white text-xs font-bold">
-              + Start New Chat
-            </button>
-          </div>`;
+        listEl.innerHTML = '<div style="padding:24px 12px;text-align:center;font-size:13px;color:#6b7280;">No conversations yet. Tap ✏️ to start chatting.</div>';
         return;
       }
 
-      listEl.innerHTML = filtered.map(conv => {
-        const isActive = conv.id === appState.activeConversationId;
-        const accentClass = conv.type === 'challenge'
-          ? 'border-l-4 border-l-amber-500'
-          : conv.type === 'group'
-          ? 'border-l-4 border-l-indigo-500'
-          : (conv.unread > 0 ? 'border-l-4 border-l-[#0084FF]' : 'border-l-4 border-l-slate-200');
-
-        const tagHtml = conv.type === 'challenge'
-          ? '<span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[9px] font-extrabold uppercase">CHALLENGE</span>'
-          : conv.type === 'group'
-          ? '<span class="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 text-[9px] font-extrabold uppercase">GROUP</span>'
-          : '';
-
+      listEl.innerHTML = filtered.map(c => {
+        const title = getConversationTitle(c);
+        const lastMsg = (c.messages && c.messages.length) ? c.messages[c.messages.length - 1] : null;
+        const preview = lastMsg ? (lastMsg.text || (lastMsg.type === 'image' ? 'Photo' : 'File')) : (c.description || 'No messages yet');
+        const time = lastMsg ? lastMsg.time : (c.time || '');
+        const isActive = c.id === appState.activeConversationId;
         return `
-          <button type="button" onclick="openConversation('${conv.id}')" class="w-full text-left p-3 rounded-2xl bg-white border border-slate-200/80 ${accentClass} shadow-xs hover:shadow-md transition flex items-center gap-3 ${isActive ? 'ring-2 ring-[#0084FF]/40 bg-sky-50/30' : ''}">
-            ${buildAvatarHtml({
-              name: conv.title,
-              photoUrl: conv.photoUrl,
-              emoji: conv.emoji,
-              bgClass: conv.type === 'challenge' ? 'bg-gradient-to-br from-amber-500 to-orange-600' : 'bg-gradient-to-br from-[#0099FF] to-[#0062E6]',
-              online: conv.type === 'dm',
-              sizeClass: 'w-12 h-12 text-sm'
-            })}
-            <div class="flex-1 min-w-0">
-              <div class="flex items-center justify-between gap-2">
-                <p class="text-sm font-extrabold text-slate-900 truncate">${conv.title}</p>
-                <span class="px-2 py-0.5 rounded-full bg-slate-100 text-[10px] font-bold text-slate-500 shrink-0">${conv.timeLabel || 'Now'}</span>
+          <div class="conv-item ${isActive ? 'active' : ''}" onclick="openConversation('${c.id}')">
+            <div class="avatar ${c.isGroup ? 'group' : ''}">${getInitials(title)}</div>
+            <div class="conv-meta">
+              <div class="conv-top">
+                <div class="conv-name">${title}</div>
+                <div class="conv-time">${time}</div>
               </div>
-              <div class="flex items-center justify-between gap-2 mt-1">
-                <p class="text-xs text-slate-500 truncate">${conv.preview || 'No messages yet'}</p>
-                <div class="flex items-center gap-1.5 shrink-0">
-                  ${tagHtml}
-                  ${conv.unread > 0 ? `<span class="w-5 h-5 rounded-full bg-[#0084FF] text-white text-[10px] font-extrabold flex items-center justify-center">${conv.unread}</span>` : ''}
-                </div>
+              <div class="conv-bottom">
+                <div class="conv-preview">${preview}</div>
+                ${c.isGroup ? '<span class="tag-badge">GROUP</span>' : ''}
               </div>
             </div>
-          </button>`;
+          </div>
+        `;
       }).join('');
     }
 
-    // ---------------------------------------------------------------------
-    // NEW CHAT DRAWER & DIRECTORY
-    // ---------------------------------------------------------------------
-    function openNewChatDrawer() {
-      document.getElementById('inbox-main-view').classList.add('hidden');
-      document.getElementById('new-chat-drawer').classList.remove('hidden');
-      document.getElementById('new-chat-drawer').classList.add('flex');
-      renderNewChatDirectory();
+    function getConversationTitle(c) {
+      if (c.isGroup) return c.name || 'Group';
+      const otherId = (c.members || []).find(id => id !== appState.currentUser?.id);
+      const other = storeAccounts.find(u => u.id === otherId);
+      return other ? other.name : (c.name || 'Direct Chat');
     }
 
-    function closeNewChatDrawer() {
-      document.getElementById('new-chat-drawer').classList.add('hidden');
-      document.getElementById('new-chat-drawer').classList.remove('flex');
-      document.getElementById('inbox-main-view').classList.remove('hidden');
-    }
-
-    function handleNewChatSearch(val) {
-      appState.newChatQuery = val.trim().toLowerCase();
-      renderNewChatDirectory();
-    }
-
-    function renderNewChatDirectory() {
-      const container = document.getElementById('new-chat-directory-list');
-      if (!container) return;
-
-      const list = storeAccounts.filter(u => {
-        if (!appState.newChatQuery) return true;
-        return `${u.name} ${u.username} ${u.role}`.toLowerCase().includes(appState.newChatQuery);
-      });
-
-      if (list.length === 0) {
-        container.innerHTML = `<p class="px-3 py-4 text-xs text-slate-500 text-center">No matching accounts in Live Store.</p>`;
-        return;
+    function startDirectChat(otherUserId) {
+      const meId = appState.currentUser?.id;
+      let existing = conversations.find(c =>
+        !c.isGroup && Array.isArray(c.members) && c.members.includes(meId) && c.members.includes(otherUserId)
+      );
+      if (!existing) {
+        existing = {
+          id: 'dm_' + Date.now(),
+          isGroup: false,
+          members: [meId, otherUserId],
+          messages: [],
+          time: formatTimeNow()
+        };
+        writeStoreConvs([existing, ...conversations]);
       }
-
-      container.innerHTML = list.map(u => {
-        const isMe = u.id === appState.currentUser?.id;
-        return `
-          <button type="button" onclick="startDirectChatWithUser('${u.id}')" class="w-full flex items-center gap-3 p-2.5 rounded-2xl hover:bg-slate-50 transition text-left">
-            ${buildAvatarHtml({ name: u.name, photoUrl: u.photoUrl, online: true, sizeClass: 'w-11 h-11 text-xs' })}
-            <div class="min-w-0 flex-1">
-              <p class="text-sm font-bold text-slate-900 truncate">${isMe ? `${u.name} (Saved Notes)` : u.name}</p>
-              <p class="text-xs text-slate-500 truncate">@${u.username} • ${u.role}</p>
-            </div>
-          </button>`;
-      }).join('');
-    }
-
-    function startDirectChatWithUser(targetUserId) {
-      const target = storeAccounts.find(u => u.id === targetUserId);
-      if (!target) return;
-
-      const isSelf = target.id === appState.currentUser?.id;
-      const existing = conversations.find(c => c.type === 'dm' && c.targetUserId === target.id);
-      if (existing) {
-        closeNewChatDrawer();
-        openConversation(existing.id);
-        return;
-      }
-
-      const newConv = {
-        id: 'conv_' + Date.now(),
-        type: 'dm',
-        targetUserId: target.id,
-        title: isSelf ? 'Saved Messages' : target.name,
-        description: `${target.role} (@${target.username})`,
-        emoji: isSelf ? '🔖' : '',
-        photoUrl: target.photoUrl || '',
-        timeLabel: 'Now',
-        preview: 'Started direct Live Store chat',
-        unread: 0,
-        muted: false,
-        members: [appState.currentUser.id, target.id],
-        messages: [
-          {
-            id: 'msg_' + Date.now(),
-            senderId: 'system',
-            senderName: 'Live Store',
-            text: `Direct encrypted Live Store thread opened with ${target.name} (${target.role}).`,
-            time: formatTimeNow()
-          }
-        ]
-      };
-
-      conversations.unshift(newConv);
-      writeStoreConvs(conversations);
-      closeNewChatDrawer();
-      renderFilterTabs();
-      renderConversationList();
-      openConversation(newConv.id);
-    }
-
-    // ---------------------------------------------------------------------
-    // CREATE GROUP & CHALLENGE MODAL + INVITE FLOW
-    // ---------------------------------------------------------------------
-    let gcModalType = 'group';
-    let gcDraftEmoji = '';
-    let gcDraftPhoto = '';
-
-    function openGroupChallengeModal(type = 'group') {
-      gcModalType = type === 'challenge' ? 'challenge' : 'group';
-      gcDraftEmoji = '';
-      gcDraftPhoto = '';
-      document.getElementById('gc-name-input').value = '';
-      document.getElementById('gc-desc-input').value = '';
-      document.getElementById('gc-selected-badge').textContent = '';
-      setGcModalType(gcModalType);
-
-      const inviteList = document.getElementById('gc-invite-members-list');
-      const others = storeAccounts.filter(u => u.id !== appState.currentUser?.id);
-      inviteList.innerHTML = others.length === 0
-        ? '<p class="text-xs text-slate-500 py-2 text-center">You are the first member. Share the invite link after creating!</p>'
-        : others.map(u => `
-          <label class="flex items-center justify-between p-2 rounded-xl bg-white border border-slate-200/80 cursor-pointer">
-            <div class="flex items-center gap-2.5 min-w-0">
-              ${buildAvatarHtml({ name: u.name, photoUrl: u.photoUrl, sizeClass: 'w-8 h-8 text-[11px]' })}
-              <div class="min-w-0">
-                <p class="text-xs font-bold text-slate-900 truncate">${u.name}</p>
-                <p class="text-[10px] text-slate-500 truncate">@${u.username} • ${u.role}</p>
-              </div>
-            </div>
-            <input type="checkbox" name="gc-invite-user" value="${u.id}" checked class="w-4 h-4 accent-[#0084FF] rounded" />
-          </label>
-        `).join('');
-
-      document.getElementById('group-challenge-modal').classList.remove('hidden');
-    }
-
-    function closeGroupChallengeModal() {
-      document.getElementById('group-challenge-modal').classList.add('hidden');
-    }
-
-    function setGcModalType(type) {
-      gcModalType = type;
-      const gBtn = document.getElementById('gc-type-group');
-      const cBtn = document.getElementById('gc-type-challenge');
-      if (type === 'challenge') {
-        cBtn.className = 'py-2 rounded-xl bg-white text-slate-900 font-bold text-xs shadow-xs';
-        gBtn.className = 'py-2 rounded-xl text-slate-500 font-bold text-xs';
-      } else {
-        gBtn.className = 'py-2 rounded-xl bg-white text-slate-900 font-bold text-xs shadow-xs';
-        cBtn.className = 'py-2 rounded-xl text-slate-500 font-bold text-xs';
-      }
-    }
-
-    function selectGcEmoji(em) {
-      gcDraftEmoji = em;
-      gcDraftPhoto = '';
-      document.getElementById('gc-selected-badge').textContent = `Selected: ${em}`;
-    }
-
-    function handleGcPhotoUpload(e) {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        gcDraftPhoto = reader.result;
-        gcDraftEmoji = '';
-        document.getElementById('gc-selected-badge').textContent = 'Photo attached ✓';
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function handleCreateGroupOrChallenge(e) {
-      e.preventDefault();
-      const title = document.getElementById('gc-name-input').value.trim();
-      const desc = document.getElementById('gc-desc-input').value.trim();
-      if (!title) return;
-
-      const checkedIds = Array.from(document.querySelectorAll('input[name="gc-invite-user"]:checked')).map(el => el.value);
-      const members = Array.from(new Set([appState.currentUser.id, ...checkedIds]));
-
-      const newConv = {
-        id: 'conv_' + Date.now(),
-        type: gcModalType,
-        title,
-        description: desc || (gcModalType === 'challenge' ? 'Floor Performance Challenge' : 'GT Team Group'),
-        emoji: gcDraftEmoji,
-        photoUrl: gcDraftPhoto,
-        timeLabel: 'Now',
-        preview: `${appState.currentUser.name} created this ${gcModalType}`,
-        unread: 0,
-        muted: false,
-        ownerId: appState.currentUser.id,
-        members,
-        inviteCode: 'gt-invite-' + Math.random().toString(36).slice(2, 8),
-        messages: [
-          {
-            id: 'msg_' + Date.now(),
-            senderId: 'system',
-            senderName: 'Live Store',
-            text: `${appState.currentUser.name} created "${title}" (${gcModalType.toUpperCase()}) and invited ${members.length} member(s).`,
-            time: formatTimeNow()
-          }
-        ]
-      };
-
-      conversations.unshift(newConv);
-      writeStoreConvs(conversations);
-      closeGroupChallengeModal();
-      closeNewChatDrawer();
-      renderFilterTabs();
-      renderConversationList();
-      openConversation(newConv.id);
-      showBannerToast(`Created "${title}" & sent invites`);
-    }
-
-    // ---------------------------------------------------------------------
-    // ACTIVE CHAT THREAD & MOBILE RESPONSIVE SWITCHING
-    // ---------------------------------------------------------------------
-    function formatTimeNow() {
-      return new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+      closeModal('new-chat-modal');
+      openConversation(existing.id);
     }
 
     function openConversation(convId) {
+      appState.activeConversationId = convId;
       const conv = conversations.find(c => c.id === convId);
       if (!conv) return;
-
-      appState.activeConversationId = convId;
-      appState.lastConversationId = convId;
-      conv.unread = 0;
-      writeStoreConvs(conversations);
-
-      // Mobile view switch: hide sidebar, show full-screen right workspace
-      if (window.innerWidth < 768) {
-        document.getElementById('left-sidebar').classList.add('hidden');
-        document.getElementById('right-workspace').classList.remove('hidden');
-        document.getElementById('right-workspace').classList.add('flex');
-      }
-
-      document.getElementById('resume-workspace-screen').classList.add('hidden');
-      document.getElementById('active-chat-screen').classList.remove('hidden');
-      document.getElementById('active-chat-screen').classList.add('flex');
-
-      document.getElementById('chat-header-title').textContent = conv.title;
-      document.getElementById('chat-header-subtitle').textContent = conv.type === 'dm'
-        ? (conv.description || 'Direct Live Store Chat')
-        : `${(conv.members || []).length} members • ${conv.description || 'Live Store'}`;
-
-      const badge = document.getElementById('chat-header-badge');
-      if (conv.type === 'challenge') {
-        badge.textContent = 'CHALLENGE';
-        badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800';
-        badge.classList.remove('hidden');
-      } else if (conv.type === 'group') {
-        badge.textContent = 'GROUP';
-        badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-indigo-100 text-indigo-800';
-        badge.classList.remove('hidden');
-      } else {
-        badge.classList.add('hidden');
-      }
-
-      document.getElementById('chat-header-avatar').innerHTML = buildAvatarHtml({
-        name: conv.title,
-        photoUrl: conv.photoUrl,
-        emoji: conv.emoji,
-        online: conv.type === 'dm',
-        sizeClass: 'w-10 h-10 text-xs'
-      });
-
-      renderFilterTabs();
-      renderConversationList();
+      document.getElementById('chat-empty').style.display = 'none';
+      document.getElementById('chat-active').style.display = 'flex';
+      const title = getConversationTitle(conv);
+      document.getElementById('chat-title').textContent = title;
+      document.getElementById('chat-sub').textContent = conv.isGroup
+        ? ((conv.members?.length || 1) + ' members')
+        : 'Online';
+      const av = document.getElementById('chat-avatar');
+      av.textContent = getInitials(title);
+      av.className = 'avatar sm' + (conv.isGroup ? ' group' : '');
       renderChatMessages(conv);
-    }
-
-    function backToMobileSidebar() {
-      appState.activeConversationId = null;
-      document.getElementById('right-workspace').classList.add('hidden');
-      document.getElementById('right-workspace').classList.remove('flex');
-      document.getElementById('left-sidebar').classList.remove('hidden');
       renderConversationList();
+      document.getElementById('app-shell').classList.add('chat-open');
     }
 
-    function syncResumeWorkspace() {
-      const btn = document.getElementById('resume-open-btn');
-      const avatarBox = document.getElementById('resume-avatar-box');
-      if (avatarBox && appState.currentUser) {
-        avatarBox.innerHTML = buildAvatarHtml({
-          name: appState.currentUser.name,
-          photoUrl: appState.currentUser.photoUrl,
-          online: true,
-          sizeClass: 'w-20 h-20 text-2xl mx-auto'
-        });
-      }
-      if (conversations.length > 0 && btn) {
-        btn.classList.remove('hidden');
-      } else if (btn) {
-        btn.classList.add('hidden');
-      }
-    }
-
-    function openLastConversation() {
-      const targetId = appState.lastConversationId || conversations[0]?.id;
-      if (targetId) openConversation(targetId);
+    function closeMobileChat() {
+      document.getElementById('app-shell').classList.remove('chat-open');
     }
 
     function renderChatMessages(conv) {
-      const box = document.getElementById('chat-messages-container');
-      if (!box) return;
-
-      box.innerHTML = (conv.messages || []).map(msg => {
-        if (msg.senderId === 'system') {
-          return `<div class="flex justify-center my-2">
-            <span class="px-3.5 py-1 rounded-full bg-white border border-slate-200 text-[11px] font-semibold text-slate-500 text-center">${msg.text}</span>
-          </div>`;
+      const area = document.getElementById('messages-area');
+      const meId = appState.currentUser?.id;
+      const msgs = conv.messages || [];
+      if (msgs.length === 0) {
+        area.innerHTML = '<div style="margin:auto;font-size:13px;color:#6b7280;">Say hello! 👋</div>';
+        return;
+      }
+      area.innerHTML = msgs.map(m => {
+        const isMe = m.senderId === meId;
+        let body = '';
+        if (m.type === 'image' && m.dataUrl) {
+          body = `<img src="${m.dataUrl}" class="msg-image" alt="photo" />`;
+        } else if (m.type === 'file' && m.dataUrl) {
+          body = `<a class="msg-file" href="${m.dataUrl}" download="${m.fileName || 'file'}">📄 ${m.fileName || 'Download file'}</a>`;
+        } else {
+          body = m.text || '';
         }
-
-        const isMine = msg.senderId === appState.currentUser?.id;
-        const imgHtml = msg.imageUrl
-          ? `<img src="${msg.imageUrl}" alt="Attachment" class="max-w-[230px] rounded-2xl mb-1.5 border border-black/10" />`
-          : '';
-        const fileHtml = msg.fileUrl
-          ? `<a href="${msg.fileUrl}" download="${msg.fileName || 'file'}" class="flex items-center gap-2.5 p-2.5 rounded-2xl mb-1.5 border ${isMine ? 'bg-white/15 border-white/25 text-white hover:bg-white/20' : 'bg-slate-50 border-slate-200 text-slate-800 hover:bg-slate-100'} transition">
-              <div class="w-9 h-9 rounded-xl ${isMine ? 'bg-white/20 text-white' : 'bg-indigo-100 text-indigo-600'} flex items-center justify-center shrink-0">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
-                </svg>
-              </div>
-              <div class="min-w-0 flex-1 text-left">
-                <p class="text-xs font-bold truncate">${msg.fileName || 'Document'}</p>
-                <p class="text-[10px] opacity-80">${msg.fileSize || 'Tap to download'}</p>
-              </div>
-            </a>`
-          : '';
-
-        if (isMine) {
-          return `<div class="flex flex-col items-end">
-            <div class="max-w-[80%] sm:max-w-[68%] px-4 py-2.5 rounded-3xl rounded-br-md bg-[#0084FF] text-white shadow-xs">
-              ${imgHtml}
-              ${fileHtml}
-              ${msg.text ? `<p class="text-sm leading-relaxed break-words">${msg.text}</p>` : ''}
-            </div>
-            <span class="text-[10px] font-semibold text-slate-400 mt-1 px-1">${msg.time} • Sent</span>
-          </div>`;
-        }
-
-        return `<div class="flex flex-col items-start">
-          <span class="text-[10px] font-bold text-slate-500 mb-1 px-1">${msg.senderName}</span>
-          <div class="max-w-[80%] sm:max-w-[68%] px-4 py-2.5 rounded-3xl rounded-bl-md bg-white border border-slate-200/80 text-slate-900 shadow-xs">
-            ${imgHtml}
-            ${fileHtml}
-            ${msg.text ? `<p class="text-sm leading-relaxed break-words">${msg.text}</p>` : ''}
+        return `
+          <div class="msg-row ${isMe ? 'me' : 'them'}">
+            ${!isMe && conv.isGroup ? `<div class="msg-sender">${m.senderName || 'User'}</div>` : ''}
+            <div class="msg-bubble">${body}</div>
+            <div class="msg-time">${m.time || ''}</div>
           </div>
-          <span class="text-[10px] font-semibold text-slate-400 mt-1 px-1">${msg.time}</span>
-        </div>`;
+        `;
       }).join('');
-
-      box.scrollTop = box.scrollHeight;
+      area.scrollTop = area.scrollHeight;
     }
 
-    function handleSendThreadMessage(e) {
-      e.preventDefault();
-      const input = document.getElementById('thread-message-input');
+    function sendMessage() {
+      const input = document.getElementById('msg-input');
       const text = input.value.trim();
       if (!text || !appState.activeConversationId) return;
+      appendMessage({ type: 'text', text });
+      input.value = '';
+    }
 
+    function handleAttachment(e, type) {
+      const file = e.target.files?.[0];
+      if (!file || !appState.activeConversationId) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        appendMessage({
+          type,
+          dataUrl: reader.result,
+          fileName: file.name
+        });
+      };
+      reader.readAsDataURL(file);
+      e.target.value = '';
+    }
+
+    function appendMessage(payload) {
       const conv = conversations.find(c => c.id === appState.activeConversationId);
       if (!conv) return;
-
-      const now = formatTimeNow();
-      conv.messages.push({
-        id: 'msg_' + Date.now(),
+      const msg = {
+        id: 'm_' + Date.now(),
         senderId: appState.currentUser.id,
         senderName: appState.currentUser.name,
-        text,
-        time: now
-      });
-      conv.preview = `You: ${text}`;
-      conv.timeLabel = now;
-
-      input.value = '';
-      writeStoreConvs(conversations);
+        time: formatTimeNow(),
+        ...payload
+      };
+      conv.messages = [...(conv.messages || []), msg];
+      conv.time = msg.time;
+      writeStoreConvs([...conversations]);
       renderChatMessages(conv);
       renderConversationList();
     }
 
-    function handleImageUploadMessage(e) {
-      const file = e.target.files?.[0];
-      if (!file || !appState.activeConversationId) return;
-      const conv = conversations.find(c => c.id === appState.activeConversationId);
-      if (!conv) return;
-
-      const reader = new FileReader();
-      reader.onload = () => {
-        const now = formatTimeNow();
-        conv.messages.push({
-          id: 'msg_' + Date.now(),
-          senderId: appState.currentUser.id,
-          senderName: appState.currentUser.name,
-          text: '',
-          imageUrl: reader.result,
-          time: now
-        });
-        conv.preview = 'You: Sent a photo';
-        conv.timeLabel = now;
-        writeStoreConvs(conversations);
-        renderChatMessages(conv);
-        renderConversationList();
-      };
-      reader.readAsDataURL(file);
-      e.target.value = '';
-    }
-
-    function formatFileSize(bytes) {
-      if (!bytes) return 'File';
-      if (bytes < 1024) return bytes + ' B';
-      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
-      return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
-    }
-
-    function handleFileUploadMessage(e) {
-      const file = e.target.files?.[0];
-      if (!file || !appState.activeConversationId) return;
-      if (file.type && file.type.startsWith('image/')) {
-        handleImageUploadMessage(e);
-        return;
-      }
-      const conv = conversations.find(c => c.id === appState.activeConversationId);
-      if (!conv) return;
-
-      const reader = new FileReader();
-      reader.onload = () => {
-        const now = formatTimeNow();
-        conv.messages.push({
-          id: 'msg_' + Date.now(),
-          senderId: appState.currentUser.id,
-          senderName: appState.currentUser.name,
-          text: '',
-          fileUrl: reader.result,
-          fileName: file.name,
-          fileSize: formatFileSize(file.size),
-          time: now
-        });
-        conv.preview = `You: 📎 ${file.name}`;
-        conv.timeLabel = now;
-        writeStoreConvs(conversations);
-        renderChatMessages(conv);
-        renderConversationList();
-        showBannerToast(`Sent file: ${file.name}`);
-      };
-      reader.readAsDataURL(file);
-      e.target.value = '';
-    }
-
-    function toggleChatEmojiStrip() {
-      document.getElementById('chat-emoji-strip').classList.toggle('hidden');
-    }
-
-    function appendEmojiToComposer(em) {
-      const input = document.getElementById('thread-message-input');
-      input.value += em;
-      input.focus();
-    }
-
-    // ---------------------------------------------------------------------
-    // GROUP / CHAT INFO & EDIT DRAWER (EMOJI, PHOTO, MEMBERS, INVITE LINK)
-    // ---------------------------------------------------------------------
-    function openGroupInfoDrawer() {
-      const conv = conversations.find(c => c.id === appState.activeConversationId);
-      if (!conv) return;
-
-      appState.groupInfoEditing = false;
-      appState.groupDraftEmoji = conv.emoji || '';
-      appState.groupDraftPhoto = conv.photoUrl || '';
-      document.getElementById('gi-edit-panel').classList.add('hidden');
-
-      document.getElementById('gi-title-display').textContent = conv.title;
-      document.getElementById('gi-subtitle-display').textContent = `${(conv.members || []).length} member(s) • Live Store`;
-      document.getElementById('gi-desc-display').textContent = conv.description || 'Add a description';
-      document.getElementById('gi-mute-label').textContent = conv.muted ? 'Unmute' : 'Mute';
-      document.getElementById('gi-invite-link-text').textContent = `${window.location.origin}${window.location.pathname}?invite=${conv.inviteCode || conv.id}`;
-
-      document.getElementById('gi-avatar-preview').innerHTML = buildAvatarHtml({
-        name: conv.title,
-        photoUrl: conv.photoUrl,
-        emoji: conv.emoji,
-        sizeClass: 'w-20 h-20 text-2xl mx-auto'
-      });
-
-      const membersBox = document.getElementById('gi-members-list');
-      const memberIds = conv.members || [appState.currentUser.id];
-      membersBox.innerHTML = memberIds.map(mid => {
-        const u = storeAccounts.find(acc => acc.id === mid);
-        if (!u) return '';
-        const isOwner = conv.ownerId === u.id || u.id === appState.currentUser.id;
-        return `<div class="flex items-center justify-between p-2 rounded-2xl bg-slate-50 border border-slate-200/70">
-          <div class="flex items-center gap-2.5 min-w-0">
-            ${buildAvatarHtml({ name: u.name, photoUrl: u.photoUrl, online: true, sizeClass: 'w-9 h-9 text-xs' })}
-            <div class="min-w-0">
-              <p class="text-xs font-bold text-slate-900 truncate">${u.name}</p>
-              <p class="text-[10px] text-slate-500 truncate">@${u.username} • ${u.role}</p>
+    function openNewChatModal() {
+      const dir = document.getElementById('new-chat-directory');
+      const others = storeAccounts.filter(u => u.id !== appState.currentUser?.id);
+      if (others.length === 0) {
+        dir.innerHTML = '<div style="padding:14px;text-align:center;font-size:13px;color:#6b7280;">No other accounts found yet.</div>';
+      } else {
+        dir.innerHTML = others.map(u => `
+          <div class="dir-item" onclick="startDirectChat('${u.id}')">
+            <div class="avatar sm">${getInitials(u.name)}</div>
+            <div>
+              <div style="font-weight:700;font-size:14px;">${u.name}</div>
+              <div style="font-size:12px;color:#6b7280;">${u.role}</div>
             </div>
           </div>
-          ${isOwner ? '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[9px] font-extrabold">OWNER</span>' : ''}
-        </div>`;
-      }).join('');
-
-      const drawer = document.getElementById('group-info-drawer');
-      drawer.classList.remove('hidden');
-      drawer.classList.add('flex');
-    }
-
-    function closeGroupInfoDrawer() {
-      const drawer = document.getElementById('group-info-drawer');
-      drawer.classList.add('hidden');
-      drawer.classList.remove('flex');
-    }
-
-    function toggleGroupInfoEdit(forceState) {
-      const conv = conversations.find(c => c.id === appState.activeConversationId);
-      if (!conv) return;
-      appState.groupInfoEditing = typeof forceState === 'boolean' ? forceState : !appState.groupInfoEditing;
-      const panel = document.getElementById('gi-edit-panel');
-      if (appState.groupInfoEditing) {
-        document.getElementById('gi-edit-name').value = conv.title;
-        document.getElementById('gi-edit-desc').value = conv.description || '';
-        panel.classList.remove('hidden');
-      } else {
-        panel.classList.add('hidden');
+        `).join('');
       }
+      document.getElementById('new-chat-modal').classList.add('open');
     }
 
-    function setGroupDraftEmoji(em) {
-      appState.groupDraftEmoji = em;
-      appState.groupDraftPhoto = '';
-      const name = document.getElementById('gi-edit-name').value || 'Group';
-      document.getElementById('gi-avatar-preview').innerHTML = buildAvatarHtml({
-        name,
-        emoji: em,
-        sizeClass: 'w-20 h-20 text-2xl mx-auto'
-      });
+    function openGroupModal() {
+      const list = document.getElementById('group-member-list');
+      const others = storeAccounts.filter(u => u.id !== appState.currentUser?.id);
+      list.innerHTML = others.length === 0
+        ? '<div style="font-size:12px;color:#6b7280;padding:6px;">Only you are in this group for now.</div>'
+        : others.map(u => `
+          <label class="dir-item">
+            <input type="checkbox" value="${u.id}" class="grp-member-cb" />
+            <span><strong>${u.name}</strong> <small style="color:#6b7280;">(${u.role})</small></span>
+          </label>
+        `).join('');
+      document.getElementById('group-modal').classList.add('open');
     }
 
-    function handleGroupPhotoUpload(e) {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        appState.groupDraftPhoto = reader.result;
-        appState.groupDraftEmoji = '';
-        const name = document.getElementById('gi-edit-name').value || 'Group';
-        document.getElementById('gi-avatar-preview').innerHTML = buildAvatarHtml({
-          name,
-          photoUrl: reader.result,
-          sizeClass: 'w-20 h-20 text-2xl mx-auto'
-        });
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function clearGroupDraftPhoto() {
-      appState.groupDraftPhoto = '';
-      const name = document.getElementById('gi-edit-name').value || 'Group';
-      document.getElementById('gi-avatar-preview').innerHTML = buildAvatarHtml({
-        name,
-        emoji: appState.groupDraftEmoji,
-        sizeClass: 'w-20 h-20 text-2xl mx-auto'
-      });
-    }
-
-    function saveGroupInfoEdits() {
-      const conv = conversations.find(c => c.id === appState.activeConversationId);
-      if (!conv) return;
-      const newName = document.getElementById('gi-edit-name').value.trim();
-      const newDesc = document.getElementById('gi-edit-desc').value.trim();
-      if (newName) conv.title = newName;
-      conv.description = newDesc;
-      conv.emoji = appState.groupDraftEmoji;
-      conv.photoUrl = appState.groupDraftPhoto;
-
-      writeStoreConvs(conversations);
-      renderConversationList();
-      openConversation(conv.id);
-      openGroupInfoDrawer();
-      showBannerToast('Group info, emoji & photo saved');
-    }
-
-    function toggleMuteCurrentConv() {
-      const conv = conversations.find(c => c.id === appState.activeConversationId);
-      if (!conv) return;
-      conv.muted = !conv.muted;
-      writeStoreConvs(conversations);
-      document.getElementById('gi-mute-label').textContent = conv.muted ? 'Unmute' : 'Mute';
-      showBannerToast(conv.muted ? 'Notifications muted' : 'Notifications unmuted');
-    }
-
-    function copyCurrentInviteLink() {
-      const text = document.getElementById('gi-invite-link-text').textContent;
-      const temp = document.createElement('textarea');
-      temp.value = text;
-      document.body.appendChild(temp);
-      temp.select();
-      document.execCommand('copy');
-      document.body.removeChild(temp);
-      showBannerToast('Invite link copied to clipboard');
-    }
-
-    function openInviteMoreMembers() {
-      const conv = conversations.find(c => c.id === appState.activeConversationId);
-      if (!conv) return;
-      const nonMembers = storeAccounts.filter(u => !(conv.members || []).includes(u.id));
-      if (nonMembers.length === 0) {
-        showBannerToast('All Live Store accounts are already in this chat');
+    function createGroupConversation() {
+      const name = document.getElementById('group-name-input').value.trim();
+      if (!name) {
+        showBannerToast('Enter a group name');
         return;
       }
-      nonMembers.forEach(u => conv.members.push(u.id));
-      conv.messages.push({
-        id: 'msg_' + Date.now(),
-        senderId: 'system',
-        senderName: 'Live Store',
-        text: `${appState.currentUser.name} added ${nonMembers.map(u => u.name).join(', ')} to the chat.`,
+      const desc = document.getElementById('group-desc-input').value.trim();
+      const selected = Array.from(document.querySelectorAll('.grp-member-cb:checked')).map(el => el.value);
+      const group = {
+        id: 'grp_' + Date.now(),
+        isGroup: true,
+        name,
+        description: desc,
+        members: [appState.currentUser.id, ...selected],
+        messages: [],
         time: formatTimeNow()
-      });
-      writeStoreConvs(conversations);
-      openGroupInfoDrawer();
-      renderChatMessages(conv);
-      showBannerToast(`Added ${nonMembers.length} member(s)`);
-    }
-
-    // ---------------------------------------------------------------------
-    // PROFILE SETTINGS MODAL (EDIT INFO, PHOTO & PASSWORD)
-    // ---------------------------------------------------------------------
-    let profileDraftPhoto = '';
-
-    function isOwnerUser(user) {
-      if (!user) return false;
-      const r = (user.role || '').toLowerCase();
-      // Only the very first registered account or Owner/MD/Floor incharge can see Cloud / Live Store controls
-      return (storeAccounts.length > 0 && storeAccounts[0].id === user.id) || r === 'md' || r === 'owner';
-    }
-
-    function openProfileSettingsModal() {
-      const u = appState.currentUser;
-      if (!u) return;
-      profileDraftPhoto = u.photoUrl || '';
-      document.getElementById('profile-feedback-box').classList.add('hidden');
-      document.getElementById('prof-edit-name').value = u.name;
-      document.getElementById('prof-edit-role').value = u.role || 'Floor incharge';
-      document.getElementById('prof-edit-status').value = u.status || 'Online';
-      document.getElementById('prof-edit-email').value = u.email;
-      document.getElementById('prof-old-password').value = '';
-      document.getElementById('prof-new-password').value = '';
-
-      const ownerCloudBox = document.getElementById('owner-cloud-controls');
-      if (ownerCloudBox) {
-        if (isOwnerUser(u)) {
-          ownerCloudBox.classList.remove('hidden');
-        } else {
-          ownerCloudBox.classList.add('hidden');
-        }
-      }
-
-      document.getElementById('profile-modal-avatar').innerHTML = buildAvatarHtml({
-        name: u.name,
-        photoUrl: profileDraftPhoto,
-        online: true,
-        sizeClass: 'w-16 h-16 text-lg'
-      });
-
-      document.getElementById('profile-settings-modal').classList.remove('hidden');
-    }
-
-    function closeProfileSettingsModal() {
-      document.getElementById('profile-settings-modal').classList.add('hidden');
-    }
-
-    function handleProfilePhotoFile(e) {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        profileDraftPhoto = reader.result;
-        document.getElementById('profile-modal-avatar').innerHTML = buildAvatarHtml({
-          name: document.getElementById('prof-edit-name').value || 'User',
-          photoUrl: profileDraftPhoto,
-          online: true,
-          sizeClass: 'w-16 h-16 text-lg'
-        });
       };
-      reader.readAsDataURL(file);
+      writeStoreConvs([group, ...conversations]);
+      document.getElementById('group-name-input').value = '';
+      document.getElementById('group-desc-input').value = '';
+      closeModal('group-modal');
+      openConversation(group.id);
     }
 
-    function removeProfileDraftPhoto() {
-      profileDraftPhoto = '';
-      document.getElementById('profile-modal-avatar').innerHTML = buildAvatarHtml({
-        name: document.getElementById('prof-edit-name').value || 'User',
-        photoUrl: '',
-        online: true,
-        sizeClass: 'w-16 h-16 text-lg'
-      });
-    }
-
-    function showProfileBoxMessage(msg, isErr = false) {
-      const box = document.getElementById('profile-feedback-box');
-      box.textContent = msg;
-      box.className = isErr
-        ? 'px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200'
-        : 'px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';
-      box.classList.remove('hidden');
-    }
-
-    function handleSaveProfileDetails(e) {
-      e.preventDefault();
+    function openProfileModal() {
       const u = appState.currentUser;
       if (!u) return;
+      document.getElementById('prof-name').value = u.name;
+      document.getElementById('prof-role').value = u.role;
+      document.getElementById('prof-password').value = '';
+      const ownerBox = document.getElementById('owner-cloud-box');
+      if (u.isOwner) {
+        ownerBox.style.display = 'block';
+        document.getElementById('gsheet-webapp-url').value = getGoogleSheetUrl();
+      } else {
+        ownerBox.style.display = 'none';
+      }
+      document.getElementById('profile-modal').classList.add('open');
+    }
 
-      u.name = document.getElementById('prof-edit-name').value.trim() || u.name;
-      u.role = document.getElementById('prof-edit-role').value;
-      u.status = document.getElementById('prof-edit-status').value;
-      u.email = document.getElementById('prof-edit-email').value.trim().toLowerCase() || u.email;
-      u.photoUrl = profileDraftPhoto;
-
-      const idx = storeAccounts.findIndex(acc => acc.id === u.id);
-      if (idx >= 0) storeAccounts[idx] = u;
-      writeStoreUsers(storeAccounts);
-
+    function saveProfileSettings() {
+      const name = document.getElementById('prof-name').value.trim();
+      const role = document.getElementById('prof-role').value;
+      const newPw = document.getElementById('prof-password').value;
+      if (!name) return;
+      const updated = storeAccounts.map(u => {
+        if (u.id !== appState.currentUser.id) return u;
+        return { ...u, name, role, password: newPw ? newPw : u.password };
+      });
+      appState.currentUser = updated.find(u => u.id === appState.currentUser.id);
+      writeStoreUsers(updated);
       renderSignedInUser();
-      renderActiveDesks();
-      syncResumeWorkspace();
-      showProfileBoxMessage('Profile & photo saved to Live Store!');
+      closeModal('profile-modal');
       showBannerToast('Profile updated');
     }
 
-    function handleChangePassword(e) {
-      e.preventDefault();
-      const u = appState.currentUser;
-      if (!u) return;
-
-      const oldPass = document.getElementById('prof-old-password').value;
-      const newPass = document.getElementById('prof-new-password').value;
-
-      if (oldPass !== u.password) {
-        showProfileBoxMessage('Current password is incorrect.', true);
-        return;
-      }
-
-      u.password = newPass;
-      const idx = storeAccounts.findIndex(acc => acc.id === u.id);
-      if (idx >= 0) storeAccounts[idx] = u;
-      writeStoreUsers(storeAccounts);
-
-      document.getElementById('prof-old-password').value = '';
-      document.getElementById('prof-new-password').value = '';
-      showProfileBoxMessage('Password updated in Live Store!');
-      showBannerToast('Password updated');
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
     }
 
-    // ---------------------------------------------------------------------
-    // BOOTSTRAP APPLICATION ON LOAD
-    // ---------------------------------------------------------------------
-    // CLOUD LIVE STORE SYNC ENGINE (FIREBASE FIRESTORE)
-    // ---------------------------------------------------------------------
-    function openCloudStoreModal() {
-      if (!isOwnerUser(appState.currentUser)) {
-        showBannerToast('Access restricted to Owner only');
-        return;
-      }
-      const saved = window.localStorage.getItem(STORE_CLOUD_CFG_KEY) || '';
-      document.getElementById('firebase-config-textarea').value = saved;
-      updateCloudStatusIndicators();
-      document.getElementById('cloud-store-modal').classList.remove('hidden');
-    }
-
-    function closeCloudStoreModal() {
-      document.getElementById('cloud-store-modal').classList.add('hidden');
-    }
-
-    function parseFlexibleFirebaseConfig(rawText) {
-      const trimmed = (rawText || '').trim();
-      if (!trimmed) return null;
-      try {
-        return JSON.parse(trimmed);
-      } catch (e) {
-        const match = trimmed.match(/\{[\s\S]*\}/);
-        if (!match) return null;
-        const jsonified = match[0]
-          .replace(/(['"])?([a-zA-Z0-9_]+)(['"])?\s*:/g, '"$2":')
-          .replace(/'/g, '"')
-          .replace(/,\s*}/g, '}');
-        return JSON.parse(jsonified);
-      }
-    }
-
-    function updateCloudStatusIndicators() {
-      const authPill = document.getElementById('cloud-status-pill');
-      const modalBox = document.getElementById('cloud-modal-status');
-      if (isCloudConnected) {
-        if (authPill) {
-          authPill.textContent = 'Cloud Live Store • Connected';
-          authPill.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
-        }
-        if (modalBox) {
-          modalBox.textContent = 'Connected to Firebase Cloud Live Store! All accounts, messages, photos & files sync live across devices.';
-          modalBox.className = 'p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-900';
-        }
-      } else {
-        if (authPill) {
-          authPill.textContent = 'Personal Store (Browser)';
-          authPill.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600';
-        }
-        if (modalBox) {
-          modalBox.textContent = 'Currently saving in Local Browser Store. Paste your Firebase Web App config below to enable real-time multi-device cloud sync.';
-          modalBox.className = 'p-3 rounded-2xl bg-sky-50 border border-sky-200 text-xs font-semibold text-sky-900';
-        }
-      }
-    }
-
-    function connectFirebaseCloudStore(cfgObj, silent = false) {
-      try {
-        if (!window.firebase || !cfgObj || !cfgObj.projectId) {
-          if (!silent) showBannerToast('Invalid Firebase config (missing projectId)');
-          return false;
-        }
-        const app = firebase.apps && firebase.apps.length > 0 ? firebase.app() : firebase.initializeApp(cfgObj);
-        cloudDb = firebase.firestore(app);
-        isCloudConnected = true;
-        updateCloudStatusIndicators();
-
-        // Push any local store data up once on connect
-        storeAccounts.forEach(u => cloudDb.collection('gt_live_users').doc(u.id).set(u, { merge: true }).catch(() => {}));
-        conversations.forEach(c => cloudDb.collection('gt_live_conversations').doc(c.id).set(c, { merge: true }).catch(() => {}));
-
-        // Real-time listeners for accounts & conversations
-        cloudDb.collection('gt_live_users').onSnapshot(snap => {
-          const remoteUsers = [];
-          snap.forEach(doc => remoteUsers.push(doc.data()));
-          if (remoteUsers.length > 0) {
-            storeAccounts = remoteUsers;
-            window.localStorage.setItem(STORE_USERS_KEY, JSON.stringify(storeAccounts));
-            updateStoreAccountHint();
-            if (appState.isAuthenticated) {
-              const me = storeAccounts.find(u => u.id === appState.currentUser?.id);
-              if (me) {
-                appState.currentUser = me;
-                renderSignedInUser();
-              }
-              renderActiveDesks();
-              renderNewChatDirectory();
-            }
-          }
-        });
-
-        cloudDb.collection('gt_live_conversations').onSnapshot(snap => {
-          const remoteConvs = [];
-          snap.forEach(doc => remoteConvs.push(doc.data()));
-          if (remoteConvs.length > 0) {
-            conversations = remoteConvs;
-            window.localStorage.setItem(STORE_CONVS_KEY, JSON.stringify(conversations));
-            if (appState.isAuthenticated) {
-              renderFilterTabs();
-              renderConversationList();
-              if (appState.activeConversationId) {
-                const active = conversations.find(c => c.id === appState.activeConversationId);
-                if (active) renderChatMessages(active);
-              }
-            }
-          }
-        });
-
-        if (!silent) showBannerToast('Connected to Cloud Live Store!');
-        return true;
-      } catch (err) {
-        console.warn('Firebase init error:', err);
-        if (!silent) showBannerToast('Could not connect Firebase config');
-        return false;
-      }
-    }
-
-    function handleSaveCloudConfig(e) {
-      e.preventDefault();
-      const raw = document.getElementById('firebase-config-textarea').value;
-      const parsed = parseFlexibleFirebaseConfig(raw);
-      if (!parsed || !parsed.projectId) {
-        showBannerToast('Please paste a valid Firebase config with projectId');
-        return;
-      }
-      window.localStorage.setItem(STORE_CLOUD_CFG_KEY, JSON.stringify(parsed, null, 2));
-      if (connectFirebaseCloudStore(parsed, false)) {
-        closeCloudStoreModal();
-      }
-    }
-
-    function disconnectCloudStore() {
-      window.localStorage.removeItem(STORE_CLOUD_CFG_KEY);
-      isCloudConnected = false;
-      cloudDb = null;
-      document.getElementById('firebase-config-textarea').value = '';
-      updateCloudStatusIndicators();
-      showBannerToast('Switched back to Browser Local Store');
-    }
-
-    // ---------------------------------------------------------------------
-    // GOOGLE SHEET SYNC / BACKUP ENGINE (VIA APPS SCRIPT WEB APP)
-    // ---------------------------------------------------------------------
-    function getGoogleSheetUrl() {
-      try {
-        const saved = (window.localStorage.getItem(STORE_GSHEET_URL_KEY) || '').trim();
-        return saved || DEFAULT_GSHEET_WEBAPP_URL;
-      } catch (e) {
-        return DEFAULT_GSHEET_WEBAPP_URL;
-      }
-    }
-
-    function updateGoogleSheetStatus(msg, isOk = false) {
-      const el = document.getElementById('gsheet-status-text');
-      if (!el) return;
-      el.textContent = msg;
-      el.className = isOk
-        ? 'text-[11px] font-bold text-emerald-600'
-        : 'text-[11px] font-semibold text-slate-500';
-    }
-
-    function saveGoogleSheetUrl() {
-      const input = document.getElementById('gsheet-webapp-url');
-      const url = (input?.value || '').trim();
-      if (!url) {
-        window.localStorage.removeItem(STORE_GSHEET_URL_KEY);
-        updateGoogleSheetStatus('Google Sheet URL removed.', false);
-        showBannerToast('Google Sheet URL cleared');
-        return;
-      }
-      window.localStorage.setItem(STORE_GSHEET_URL_KEY, url);
-      updateGoogleSheetStatus('Google Sheet URL saved! Ready to sync.', true);
-      showBannerToast('Google Sheet connected!');
-    }
-
-    function copyGoogleAppsScriptCode() {
-      const scriptCode = `function doPost(e) {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var payload = JSON.parse(e.postData.contents);
-  var sheetName = payload.action === 'sync' ? 'GT_Data' : 'GT_Data';
-  var sheet = ss.getSheetByName(sheetName) || ss.insertSheet(sheetName);
-  sheet.clear();
-  sheet.appendRow(['Type', 'ID', 'JSON_Data', 'Updated_At']);
-  (payload.users || []).forEach(function(u) {
-    sheet.appendRow(['USER', u.id, JSON.stringify(u), new Date().toISOString()]);
-  });
-  (payload.conversations || []).forEach(function(c) {
-    sheet.appendRow(['CONV', c.id, JSON.stringify(c), new Date().toISOString()]);
-  });
-  return ContentService.createTextOutput(JSON.stringify({ ok: true }))
-    .setMimeType(ContentService.MimeType.JSON);
-}
-
-function doGet(e) {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var sheet = ss.getSheetByName('GT_Data');
-  var users = [], conversations = [];
-  if (sheet) {
-    var rows = sheet.getDataRange().getValues();
-    for (var i = 1; i < rows.length; i++) {
-      var type = rows[i][0];
-      try {
-        var obj = JSON.parse(rows[i][2]);
-        if (type === 'USER') users.push(obj);
-        if (type === 'CONV') conversations.push(obj);
-      } catch (err) {}
-    }
-  }
-  return ContentService.createTextOutput(JSON.stringify({ users: users, conversations: conversations }))
-    .setMimeType(ContentService.MimeType.JSON);
-}`;
-      const temp = document.createElement('textarea');
-      temp.value = scriptCode;
-      document.body.appendChild(temp);
-      temp.select();
-      document.execCommand('copy');
-      document.body.removeChild(temp);
-      showBannerToast('Apps Script copied! Paste in Google Sheet → Extensions → Apps Script');
-    }
-
-    function syncAllToGoogleSheet(silent = false) {
-      const url = getGoogleSheetUrl();
-      if (!url) {
-        if (!silent) showBannerToast('Paste & save your Google Sheet Web App URL first');
-        return;
-      }
-      if (!silent) updateGoogleSheetStatus('Syncing to Google Sheet...', false);
-      fetch(url, {
-        method: 'POST',
-        mode: 'no-cors',
-        headers: { 'Content-Type': 'text/plain' },
-        body: JSON.stringify({
-          action: 'sync',
-          users: storeAccounts,
-          conversations: conversations
-        })
-      }).then(() => {
-        if (!silent) {
-          updateGoogleSheetStatus('Synced to Google Sheet at ' + formatTimeNow(), true);
-          showBannerToast('Synced all data to Google Sheet!');
-        }
-      }).catch(() => {
-        if (!silent) {
-          updateGoogleSheetStatus('Sync failed. Check Web App URL & permissions.', false);
-          showBannerToast('Google Sheet sync failed');
-        }
-      });
-    }
-
-    function loadFromGoogleSheet() {
-      const url = getGoogleSheetUrl();
-      if (!url) {
-        showBannerToast('Paste & save your Google Sheet Web App URL first');
-        return;
-      }
-      updateGoogleSheetStatus('Loading from Google Sheet...', false);
-      fetch(url)
-        .then(r => r.json())
-        .then(data => {
-          if (Array.isArray(data.users) && data.users.length > 0) {
-            storeAccounts = data.users;
-            window.localStorage.setItem(STORE_USERS_KEY, JSON.stringify(storeAccounts));
-          }
-          if (Array.isArray(data.conversations)) {
-            conversations = data.conversations;
-            window.localStorage.setItem(STORE_CONVS_KEY, JSON.stringify(conversations));
-          }
-          updateStoreAccountHint();
-          if (appState.isAuthenticated) {
-            renderActiveDesks();
-            renderFilterTabs();
-            renderConversationList();
-          }
-          updateGoogleSheetStatus('Loaded from Google Sheet at ' + formatTimeNow(), true);
-          showBannerToast('Data loaded from Google Sheet!');
-        })
-        .catch(() => {
-          updateGoogleSheetStatus('Could not read Sheet. Set Access to "Anyone".', false);
-          showBannerToast('Failed to load from Google Sheet');
-        });
-    }
-
-    // ---------------------------------------------------------------------
-    // BOOTSTRAP APPLICATION ON LOAD
-    // ---------------------------------------------------------------------
     window.addEventListener('DOMContentLoaded', () => {
-      storeAccounts = readStoreUsers();
-      conversations = readStoreConvs();
-      updateStoreAccountHint();
+      try {
+        storeAccounts = readStoreUsers();
+        conversations = readStoreConvs();
+        updateStoreAccountHint();
 
-      const savedSheetUrl = getGoogleSheetUrl();
-      const sheetInput = document.getElementById('gsheet-webapp-url');
-      if (sheetInput && savedSheetUrl) {
-        sheetInput.value = savedSheetUrl;
-        updateGoogleSheetStatus('Google Sheet connected & auto-syncing.', true);
-      }
+        loadFromGoogleSheet(true);
+        if (gsheetPollTimer) clearInterval(gsheetPollTimer);
+        gsheetPollTimer = setInterval(() => loadFromGoogleSheet(true), 8000);
 
-      const savedCloudRaw = window.localStorage.getItem(STORE_CLOUD_CFG_KEY);
-      if (savedCloudRaw) {
-        const parsedCfg = parseFlexibleFirebaseConfig(savedCloudRaw);
-        if (parsedCfg) connectFirebaseCloudStore(parsedCfg, true);
-      }
-
-      const savedUid = readSessionId();
-      if (savedUid) {
-        const matched = storeAccounts.find(u => u.id === savedUid);
-        if (matched) {
-          enterWorkspaceWithUser(matched);
-          return;
+        const savedUid = readSessionId();
+        if (savedUid) {
+          const matched = storeAccounts.find(u => u.id === savedUid);
+          if (matched) enterWorkspaceWithUser(matched);
         }
+      } catch (err) {
+        console.error('Startup error:', err);
       }
     });
   </script>
