@@ -1092,7 +1092,225 @@
     const DEFAULT_GSHEET_URL = 'https://script.google.com/macros/s/AKfycbx_2-7qEc60qLG1ci1N_90_6cA9oyeRhUTDzGSFpYjv2_GTaWQs9eKB-ENJ3vD03hMX/exec';
 
     let storeAccounts = [];
-// ... existing code ... -->
+    let conversations = [];
+    let appState = {
+      currentUser: null,
+      activeConvId: null,
+      filter: 'all'
+    };
+
+    function formatTimeNow() {
+      return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function formatTimeShort(ts) {
+      const d = new Date(ts || Date.now());
+      if (Number.isNaN(d.getTime())) return formatTimeNow();
+      return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str).replace(/'/g, '&#39;');
+    }
+
+    function getInitials(name) {
+      const parts = String(name || 'GT').trim().split(/\s+/).filter(Boolean);
+      if (!parts.length) return 'GT';
+      if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+      return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+    }
+
+    function showBannerToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(showBannerToast._t);
+      showBannerToast._t = setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    function switchAuthTab(tab) {
+      const isSignIn = tab === 'signin';
+      document.getElementById('tab-signin').classList.toggle('active', isSignIn);
+      document.getElementById('tab-signup').classList.toggle('active', !isSignIn);
+      document.getElementById('signin-form').style.display = isSignIn ? 'block' : 'none';
+      document.getElementById('signup-form').style.display = isSignIn ? 'none' : 'block';
+    }
+
+    function updateAccountCountHint() {
+      const hint = document.getElementById('store-account-hint');
+      if (!hint) return;
+      const count = Array.isArray(storeAccounts) ? storeAccounts.length : 0;
+      hint.textContent = count === 1 ? '1 account stored' : `${count} accounts stored`;
+    }
+
+    function loadStoredAccounts() {
+      try {
+        const raw = window.localStorage.getItem(STORE_USERS_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        storeAccounts = Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        storeAccounts = [];
+      }
+      ensureChaishepruAdmin();
+      updateAccountCountHint();
+    }
+
+    function saveStoredAccounts() {
+      try {
+        window.localStorage.setItem(STORE_USERS_KEY, JSON.stringify(storeAccounts));
+      } catch (e) {}
+      updateAccountCountHint();
+    }
+
+    function loadConversations() {
+      try {
+        const raw = window.localStorage.getItem(STORE_CONVS_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        conversations = Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        conversations = [];
+      }
+    }
+
+    function saveConversations() {
+      try {
+        window.localStorage.setItem(STORE_CONVS_KEY, JSON.stringify(conversations));
+      } catch (e) {}
+    }
+
+    function saveSession(user) {
+      try {
+        if (user && user.id) {
+          window.localStorage.setItem(STORE_SESSION_KEY, JSON.stringify({ userId: user.id }));
+        } else {
+          window.localStorage.removeItem(STORE_SESSION_KEY);
+        }
+      } catch (e) {}
+    }
+
+    function restoreSession() {
+      try {
+        const raw = window.localStorage.getItem(STORE_SESSION_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !parsed.userId) return null;
+        return storeAccounts.find(u => u.id === parsed.userId) || null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function handleSignInSubmit(e) {
+      e.preventDefault();
+      try {
+        const idVal = (document.getElementById('signin-id').value || '').trim().toLowerCase();
+        const passVal = document.getElementById('signin-password').value || '';
+        const found = storeAccounts.find(u =>
+          String(u.email || '').trim().toLowerCase() === idVal ||
+          String(u.name || '').trim().toLowerCase() === idVal
+        );
+        if (!found || found.password !== passVal) {
+          showBannerToast('Invalid username/email or password');
+          return;
+        }
+        appState.currentUser = found;
+        saveSession(found);
+        enterWorkspace();
+        loadFromGoogleSheet(true);
+      } catch (err) {
+        showBannerToast('Sign in failed');
+      }
+    }
+
+    function handleSignUpSubmit(e) {
+      e.preventDefault();
+      try {
+        const name = (document.getElementById('signup-name').value || '').trim();
+        const email = (document.getElementById('signup-email').value || '').trim();
+        const role = (document.getElementById('signup-role').value || 'Executive').trim();
+        const password = document.getElementById('signup-password').value || '';
+
+        if (!name || !email || !password) {
+          showBannerToast('Please fill all required fields');
+          return;
+        }
+
+        const exists = storeAccounts.some(u =>
+          String(u.email || '').trim().toLowerCase() === email.toLowerCase()
+        );
+        if (exists) {
+          showBannerToast('Account already exists. Please sign in.');
+          switchAuthTab('signin');
+          return;
+        }
+
+        const isFirstOrOwner = storeAccounts.length === 0 || name.toLowerCase().includes('chaishepru') || email.toLowerCase().includes('chaishepru');
+        const newUser = {
+          id: 'u_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          name,
+          email,
+          role,
+          password,
+          isOwner: isFirstOrOwner,
+          createdAt: new Date().toISOString()
+        };
+
+        storeAccounts.push(newUser);
+        ensureChaishepruAdmin();
+        saveStoredAccounts();
+
+        appState.currentUser = storeAccounts.find(u => u.id === newUser.id) || newUser;
+        saveSession(appState.currentUser);
+        showBannerToast('Account created!');
+        enterWorkspace();
+        syncToGoogleSheet(true);
+      } catch (err) {
+        showBannerToast('Could not create account');
+      }
+    }
+
+    function signOut() {
+      appState.currentUser = null;
+      appState.activeConvId = null;
+      saveSession(null);
+      closeModal('profile-modal');
+      document.getElementById('app-shell').classList.remove('visible', 'chat-open');
+      document.getElementById('auth-gate').style.display = 'flex';
+      switchAuthTab('signin');
+    }
+
+    function enterWorkspace() {
+      const me = appState.currentUser;
+      if (!me) return;
+      document.getElementById('auth-gate').style.display = 'none';
+      const shell = document.getElementById('app-shell');
+      shell.classList.add('visible');
+
+      document.getElementById('me-avatar').textContent = getInitials(me.name);
+      document.getElementById('me-name').textContent = me.name || 'User';
+      document.getElementById('me-role').textContent = `Online • ${me.role || 'Member'}`;
+
+      renderActiveDesks();
+      renderFilterTabs();
+      renderConversationList();
+
+      if (appState.activeConvId) {
+        openConversation(appState.activeConvId);
+      } else {
+        document.getElementById('chat-empty').style.display = 'flex';
+        document.getElementById('chat-active').style.display = 'none';
+      }
+    }
+
     function getGoogleSheetUrl() {
       try {
         const saved = (window.localStorage.getItem(STORE_GSHEET_KEY) || '').trim();
@@ -1128,19 +1346,23 @@
     }
 
     function updateGoogleSheetStatus(msg, ok) {
-// ... existing code ... -->
+      const el = document.getElementById('gsheet-status');
+      if (!el) return;
+      el.textContent = msg || 'Connected';
+      el.style.color = ok === false ? '#b91c1c' : '#065f46';
+    }
+
     function syncToGoogleSheet(silent = false) {
       const url = getGoogleSheetUrl();
       if (!url) return;
-      if (!silent) updateGoogleSheetStatus('Syncing to Google Sheet...', false);
+      if (!silent) updateGoogleSheetStatus('Syncing to Google Sheet...', true);
       const payload = JSON.stringify({
         users: storeAccounts,
-        conversations: conversations
+        conversations: conversations,
+        updatedAt: new Date().toISOString()
       });
       fetch(url, {
         method: 'POST',
-        mode: 'no-cors',
-        keepalive: true,
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: payload
       })
@@ -1152,49 +1374,251 @@
         })
         .catch(() => {
           if (!silent) {
-            updateGoogleSheetStatus('Sync failed. Check URL & Access.', false);
+            updateGoogleSheetStatus('Sync failed', false);
             showBannerToast('Sync failed');
           }
         });
     }
 
     function mergeById(localArr, remoteArr) {
-// ... existing code ... -->
+      const map = new Map();
+      const addItem = (item) => {
+        if (!item || typeof item !== 'object') return;
+        const key = item.id || item.email || JSON.stringify(item);
+        const prev = map.get(key);
+        if (!prev) {
+          map.set(key, item);
+          return;
+        }
+        const prevTime = new Date(prev.updatedAt || prev.createdAt || 0).getTime() || 0;
+        const nextTime = new Date(item.updatedAt || item.createdAt || 0).getTime() || 0;
+        const prevMsgs = Array.isArray(prev.messages) ? prev.messages.length : 0;
+        const nextMsgs = Array.isArray(item.messages) ? item.messages.length : 0;
+        if (nextTime > prevTime || nextMsgs > prevMsgs) {
+          map.set(key, { ...prev, ...item });
+        } else {
+          map.set(key, { ...item, ...prev });
+        }
+      };
+      (Array.isArray(remoteArr) ? remoteArr : []).forEach(addItem);
+      (Array.isArray(localArr) ? localArr : []).forEach(addItem);
+      return Array.from(map.values());
+    }
+
+    function loadFromGoogleSheet(silent = false) {
+      const url = getGoogleSheetUrl();
+      if (!url) return;
+      if (!silent) updateGoogleSheetStatus('Loading from Google Sheet...', false);
+      fetch(url, { method: 'GET', cache: 'no-store' })
+        .then(res => res.text())
+        .then(txt => {
+          const clean = (txt || '').trim();
+          if (!clean) return;
+          const data = JSON.parse(clean);
+          if (Array.isArray(data.users)) {
+            storeAccounts = mergeById(storeAccounts, data.users);
+            ensureChaishepruAdmin();
+            try { window.localStorage.setItem(STORE_USERS_KEY, JSON.stringify(storeAccounts)); } catch (e) {}
+            updateAccountCountHint();
+            if (!appState.currentUser) {
+              const restored = restoreSession();
+              if (restored) {
+                appState.currentUser = restored;
+                enterWorkspace();
+              }
+            } else {
+              renderActiveDesks();
+            }
+          }
           if (Array.isArray(data.conversations)) {
             conversations = mergeById(conversations, data.conversations);
             markActiveConversationAsSeen(false);
             try { window.localStorage.setItem(STORE_CONVS_KEY, JSON.stringify(conversations)); } catch (e) {}
+            if (appState.currentUser) {
+              renderConversationList();
+              if (appState.activeConvId) renderActiveChat();
+            }
           }
-// ... existing code ... -->
+          if (!silent) {
+            updateGoogleSheetStatus('Loaded at ' + formatTimeNow(), true);
+            showBannerToast('Synced from Google Sheet');
+          }
+        })
+        .catch(() => {
+          if (!silent) {
+            updateGoogleSheetStatus('Could not load sheet', false);
+          }
+        });
+    }
+
     function markActiveConversationAsSeen(shouldSync = true) {
-      try {
-        const me = appState.currentUser;
-        const conv = getActiveConversation();
-        if (!me || !conv || !Array.isArray(conv.messages)) return;
-        let updated = false;
-        conv.messages = conv.messages.map(m => {
-          const isMine = m.senderId === me.id || (m.senderName && me.name && m.senderName === me.name);
+      const me = appState.currentUser;
+      const conv = getActiveConversation();
+      if (!me || !conv || !Array.isArray(conv.messages)) return;
+      let updated = false;
+      conv.messages = conv.messages.map(m => {
+        if (m.senderId !== me.id && (!m.senderName || m.senderName !== me.name)) {
           const seenBy = Array.isArray(m.seenBy) ? m.seenBy : [];
-          if (!isMine && !seenBy.includes(me.id)) {
+          if (!seenBy.includes(me.id)) {
             updated = true;
             return {
               ...m,
               seen: true,
-              seenAt: new Date().toISOString(),
-              seenBy: [...seenBy, me.id]
+              seenBy: [...seenBy, me.id],
+              seenAt: new Date().toISOString()
             };
           }
-          return m;
-        });
-        if (updated) {
-          saveConversations();
-          if (shouldSync) syncToGoogleSheet(true);
         }
-      } catch (e) {}
+        return m;
+      });
+      if (updated) {
+        conv.updatedAt = new Date().toISOString();
+        saveConversations();
+        if (shouldSync) syncToGoogleSheet(true);
+      }
+    }
+
+    function getActiveConversation() {
+      if (!appState.activeConvId) return null;
+      return conversations.find(c => c.id === appState.activeConvId) || null;
+    }
+
+    function renderActiveDesks() {
+      const strip = document.getElementById('active-desks');
+      if (!strip) return;
+      const me = appState.currentUser;
+      const others = (storeAccounts || []).filter(u => !me || u.id !== me.id);
+      strip.innerHTML = '';
+      if (!others.length) {
+        strip.innerHTML = '<div style="font-size:12px;color:#6b7280;padding:4px 2px;">No other accounts yet</div>';
+        return;
+      }
+      others.forEach(u => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'desk-chip';
+        btn.title = `${u.name} (${u.role || 'Member'})`;
+        btn.onclick = () => startDirectChat(u.id);
+        btn.innerHTML = `
+          <div class="avatar">
+            ${escapeHtml(getInitials(u.name))}
+            <span class="status-dot"></span>
+          </div>
+          <span>${escapeHtml(u.name)}</span>
+        `;
+        strip.appendChild(btn);
+      });
+    }
+
+    function renderFilterTabs() {
+      const container = document.getElementById('filter-tabs');
+      if (!container) return;
+      const filters = [
+        { id: 'all', label: 'All' },
+        { id: 'groups', label: 'Groups' },
+        { id: 'dms', label: 'DMs' }
+      ];
+      container.innerHTML = '';
+      filters.forEach(f => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'filter-pill' + (appState.filter === f.id ? ' active' : '');
+        btn.textContent = f.label;
+        btn.onclick = () => {
+          appState.filter = f.id;
+          renderFilterTabs();
+          renderConversationList();
+        };
+        container.appendChild(btn);
+      });
+    }
+
+    function isConversationVisibleToMe(conv, me) {
+      if (!conv || !me) return false;
+      if (conv.type === 'group') {
+        if (!Array.isArray(conv.members) || !conv.members.length) return true;
+        return conv.members.includes(me.id);
+      }
+      if (Array.isArray(conv.members)) {
+        return conv.members.includes(me.id);
+      }
+      return true;
+    }
+
+    function renderConversationList() {
+      const list = document.getElementById('conv-list');
+      const me = appState.currentUser;
+      if (!list || !me) return;
+
+      const query = ((document.getElementById('search-input')?.value) || '').trim().toLowerCase();
+      const filtered = (conversations || [])
+        .filter(c => isConversationVisibleToMe(c, me))
+        .filter(c => {
+          if (appState.filter === 'groups') return c.type === 'group';
+          if (appState.filter === 'dms') return c.type !== 'group';
+          return true;
+        })
+        .filter(c => {
+          if (!query) return true;
+          const nameMatch = String(c.name || '').toLowerCase().includes(query);
+          const lastMsg = Array.isArray(c.messages) && c.messages.length ? c.messages[c.messages.length - 1] : null;
+          const msgMatch = lastMsg ? String(lastMsg.text || '').toLowerCase().includes(query) : false;
+          return nameMatch || msgMatch;
+        })
+        .sort((a, b) => {
+          const ta = new Date(a.updatedAt || a.createdAt || 0).getTime() || 0;
+          const tb = new Date(b.updatedAt || b.createdAt || 0).getTime() || 0;
+          return tb - ta;
+        });
+
+      list.innerHTML = '';
+      if (!filtered.length) {
+        list.innerHTML = '<div style="text-align:center;color:#6b7280;font-size:13px;padding:24px 12px;">No conversations yet. Tap ✏️ to start chatting.</div>';
+        return;
+      }
+
+      filtered.forEach(c => {
+        const isActive = c.id === appState.activeConvId;
+        const msgs = Array.isArray(c.messages) ? c.messages : [];
+        const last = msgs.length ? msgs[msgs.length - 1] : null;
+        let previewText = 'No messages yet';
+        if (last) {
+          if (last.type === 'image') previewText = '📷 Photo';
+          else if (last.type === 'file') previewText = `📎 ${last.fileName || 'Attachment'}`;
+          else previewText = last.text || '';
+        }
+
+        const unreadCount = msgs.filter(m =>
+          m.senderId !== me.id &&
+          (!m.senderName || m.senderName !== me.name) &&
+          !(Array.isArray(m.seenBy) && m.seenBy.includes(me.id))
+        ).length;
+
+        const row = document.createElement('div');
+        row.className = 'conv-item' + (isActive ? ' active' : '');
+        row.onclick = () => openConversation(c.id);
+        row.innerHTML = `
+          <div class="avatar ${c.type === 'group' ? 'group' : ''}">${escapeHtml(getInitials(c.name))}</div>
+          <div class="conv-meta">
+            <div class="conv-top">
+              <span class="conv-name">${escapeHtml(c.name || 'Conversation')}</span>
+              <span class="conv-time">${escapeHtml(last ? formatTimeShort(last.createdAt) : '')}</span>
+            </div>
+            <div class="conv-bottom">
+              <span class="conv-preview" style="${unreadCount ? 'font-weight:700;color:#111827;' : ''}">${escapeHtml(previewText)}</span>
+              ${c.type === 'group' ? '<span class="tag-badge">Group</span>' : ''}
+              ${unreadCount ? `<span class="tag-badge" style="background:#e0f2fe;color:#0284c7;">${unreadCount}</span>` : ''}
+            </div>
+          </div>
+        `;
+        list.appendChild(row);
+      });
     }
 
     function openConversation(convId) {
-      appState.activeConvId = convId;
+      const conv = conversations.find(c => c.id === convId);
+      if (!conv) return;
+      appState.activeConvId = conv.id;
       document.getElementById('chat-empty').style.display = 'none';
       document.getElementById('chat-active').style.display = 'flex';
       document.getElementById('app-shell').classList.add('chat-open');
@@ -1203,48 +1627,349 @@
       renderActiveChat();
     }
 
+    function closeMobileChat() {
+      document.getElementById('app-shell').classList.remove('chat-open');
+    }
+
     function renderActiveChat() {
-// ... existing code ... -->
+      const area = document.getElementById('messages-area');
       const conv = getActiveConversation();
       if (!conv) return;
       markActiveConversationAsSeen(false);
       const me = appState.currentUser;
-// ... existing code ... -->
+      if (!me || !area) return;
+
+      const isGroup = conv.type === 'group';
+      document.getElementById('chat-title').textContent = conv.name || 'Conversation';
+      document.getElementById('chat-avatar').textContent = getInitials(conv.name);
+      document.getElementById('chat-avatar').className = 'avatar sm' + (isGroup ? ' group' : '');
+      document.getElementById('chat-sub').textContent = isGroup
+        ? `${Array.isArray(conv.members) ? conv.members.length : 1} members`
+        : 'Online';
+
+      area.innerHTML = '';
+      const msgs = Array.isArray(conv.messages) ? conv.messages : [];
+      msgs.forEach(m => {
         const isMe = m.senderId === me.id || (m.senderName && me.name && m.senderName === me.name);
         const row = document.createElement('div');
         row.className = 'msg-row ' + (isMe ? 'me' : 'them');
 
-        let mediaHtml = '';
+        let contentHtml = '';
+        if (m.text) {
+          contentHtml += `<div>${escapeHtml(m.text)}</div>`;
+        }
         if (m.type === 'image' && m.dataUrl) {
-          mediaHtml = `<img class="msg-image" src="${escapeAttr(m.dataUrl)}" alt="Photo" onclick="openPhotoPreview('${escapeAttr(m.dataUrl)}')" />`;
+          contentHtml += `<img class="msg-image" src="${escapeAttr(m.dataUrl)}" alt="Photo" onclick="openPhotoPreview('${escapeAttr(m.dataUrl)}')" />`;
         } else if (m.type === 'file' && m.dataUrl) {
-          mediaHtml = `<a class="msg-file" href="${escapeAttr(m.dataUrl)}" download="${escapeAttr(m.fileName || 'file')}">📎 ${escapeHtml(m.fileName || 'Attachment')}</a>`;
+          contentHtml += `<a class="msg-file" href="${escapeAttr(m.dataUrl)}" download="${escapeAttr(m.fileName || 'file')}">📎 ${escapeHtml(m.fileName || 'Download file')}</a>`;
         }
 
-        const seenLabel = isMe && ((Array.isArray(m.seenBy) && m.seenBy.length > 0) || m.seen)
-          ? '<span class="msg-seen">• Seen</span>'
-          : '';
+        const isSeenByOther = Array.isArray(m.seenBy) && m.seenBy.some(id => id !== me.id);
+        const seenLabel = isMe && (isSeenByOther || m.seen) ? '<span class="msg-seen">• Seen</span>' : '';
 
         row.innerHTML = `
-          ${!isMe ? `<div class="msg-sender">${escapeHtml(m.senderName || 'Member')}</div>` : ''}
-          <div class="msg-bubble">${m.text ? escapeHtml(m.text) : ''}${mediaHtml}</div>
-          <div class="msg-time">${escapeHtml(formatTimeShort(m.createdAt || Date.now()))}${seenLabel}</div>
+          ${!isMe && isGroup ? `<div class="msg-sender">${escapeHtml(m.senderName || 'Member')}</div>` : ''}
+          <div class="msg-bubble">${contentHtml}</div>
+          <div class="msg-time">${escapeHtml(formatTimeShort(m.createdAt))}${seenLabel}</div>
         `;
         area.appendChild(row);
       });
+
       area.scrollTop = area.scrollHeight;
     }
 
-    function sendMessage() {
-// ... existing code ... -->
-      const newMsg = {
+    function appendMessageToActiveConv(msgObj) {
+      const me = appState.currentUser;
+      const conv = getActiveConversation();
+      if (!me || !conv) return;
+      if (!Array.isArray(conv.messages)) conv.messages = [];
+      const fullMsg = {
         id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
         senderId: me.id,
         senderName: me.name,
-        type: 'text',
-        text,
         createdAt: new Date().toISOString(),
         seen: false,
-        seenBy: []
+        seenBy: [me.id],
+        ...msgObj
       };
-// ... existing code ... -->
+      conv.messages.push(fullMsg);
+      conv.updatedAt = new Date().toISOString();
+      saveConversations();
+      renderConversationList();
+      renderActiveChat();
+      syncToGoogleSheet(true);
+    }
+
+    function sendMessage() {
+      const input = document.getElementById('msg-input');
+      if (!input) return;
+      const text = (input.value || '').trim();
+      if (!text) return;
+      input.value = '';
+      closeEmojiPicker();
+      appendMessageToActiveConv({ type: 'text', text });
+    }
+
+    function handleAttachment(event, kind) {
+      const file = event.target?.files?.[0];
+      event.target.value = '';
+      if (!file) return;
+      if (file.size > 1500000) {
+        showBannerToast('File too large for quick sync (max 1.5MB)');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = String(reader.result || '');
+        if (!dataUrl) return;
+        appendMessageToActiveConv({
+          type: kind === 'image' ? 'image' : 'file',
+          dataUrl,
+          fileName: file.name,
+          text: ''
+        });
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function toggleEmojiPicker(event) {
+      if (event) event.stopPropagation();
+      const pop = document.getElementById('emoji-popover');
+      if (pop) pop.classList.toggle('open');
+    }
+
+    function closeEmojiPicker() {
+      const pop = document.getElementById('emoji-popover');
+      if (pop) pop.classList.remove('open');
+    }
+
+    function insertEmoji(emoji) {
+      const input = document.getElementById('msg-input');
+      if (!input) return;
+      input.value = (input.value || '') + emoji;
+      input.focus();
+      closeEmojiPicker();
+    }
+
+    function openPhotoPreview(src) {
+      const box = document.getElementById('photo-lightbox');
+      const img = document.getElementById('photo-lightbox-img');
+      if (!box || !img || !src) return;
+      img.src = src;
+      box.classList.add('open');
+    }
+
+    function closePhotoPreview() {
+      const box = document.getElementById('photo-lightbox');
+      if (box) box.classList.remove('open');
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('open');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('open');
+    }
+
+    function openNewChatModal() {
+      const me = appState.currentUser;
+      const list = document.getElementById('new-chat-directory');
+      if (!me || !list) return;
+      const others = (storeAccounts || []).filter(u => u.id !== me.id);
+      list.innerHTML = '';
+      if (!others.length) {
+        list.innerHTML = '<div style="text-align:center;color:#6b7280;font-size:13px;padding:16px;">No other accounts found yet.</div>';
+      } else {
+        others.forEach(u => {
+          const item = document.createElement('div');
+          item.className = 'dir-item';
+          item.onclick = () => {
+            closeModal('new-chat-modal');
+            startDirectChat(u.id);
+          };
+          item.innerHTML = `
+            <div class="avatar sm">${escapeHtml(getInitials(u.name))}</div>
+            <div style="flex:1;min-width:0;">
+              <div style="font-weight:700;font-size:14px;">${escapeHtml(u.name)}</div>
+              <div style="font-size:12px;color:#6b7280;">${escapeHtml(u.role || 'Member')}</div>
+            </div>
+          `;
+          list.appendChild(item);
+        });
+      }
+      openModal('new-chat-modal');
+    }
+
+    function startDirectChat(targetUserId) {
+      const me = appState.currentUser;
+      const target = (storeAccounts || []).find(u => u.id === targetUserId);
+      if (!me || !target) return;
+
+      const existing = conversations.find(c =>
+        c.type !== 'group' &&
+        Array.isArray(c.members) &&
+        c.members.includes(me.id) &&
+        c.members.includes(target.id)
+      );
+
+      if (existing) {
+        openConversation(existing.id);
+        return;
+      }
+
+      const newConv = {
+        id: 'dm_' + [me.id, target.id].sort().join('_'),
+        type: 'dm',
+        name: target.name,
+        members: [me.id, target.id],
+        messages: [],
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      };
+      conversations.unshift(newConv);
+      saveConversations();
+      openConversation(newConv.id);
+      syncToGoogleSheet(true);
+    }
+
+    function openGroupModal() {
+      const me = appState.currentUser;
+      const list = document.getElementById('group-member-list');
+      if (!me || !list) return;
+      document.getElementById('group-name-input').value = '';
+      document.getElementById('group-desc-input').value = '';
+      const others = (storeAccounts || []).filter(u => u.id !== me.id);
+      list.innerHTML = '';
+      others.forEach(u => {
+        const row = document.createElement('label');
+        row.className = 'dir-item';
+        row.innerHTML = `
+          <input type="checkbox" class="group-member-cb" value="${escapeAttr(u.id)}" />
+          <div class="avatar sm">${escapeHtml(getInitials(u.name))}</div>
+          <div style="font-weight:600;font-size:13px;">${escapeHtml(u.name)}</div>
+        `;
+        list.appendChild(row);
+      });
+      openModal('group-modal');
+    }
+
+    function createGroupConversation() {
+      const me = appState.currentUser;
+      if (!me) return;
+      const name = (document.getElementById('group-name-input').value || '').trim();
+      const desc = (document.getElementById('group-desc-input').value || '').trim();
+      if (!name) {
+        showBannerToast('Please enter a group name');
+        return;
+      }
+      const checked = Array.from(document.querySelectorAll('.group-member-cb:checked')).map(cb => cb.value);
+      const members = Array.from(new Set([me.id, ...checked]));
+      const grp = {
+        id: 'grp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        type: 'group',
+        name,
+        description: desc,
+        members,
+        messages: [],
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      };
+      conversations.unshift(grp);
+      saveConversations();
+      closeModal('group-modal');
+      openConversation(grp.id);
+      syncToGoogleSheet(true);
+    }
+
+    function openProfileModal() {
+      const me = appState.currentUser;
+      if (!me) return;
+      document.getElementById('prof-name').value = me.name || '';
+      document.getElementById('prof-role').value = me.role || 'Executive';
+      document.getElementById('prof-password').value = '';
+
+      const ownerBox = document.getElementById('owner-cloud-box');
+      if (ownerBox) {
+        const showOwner = isOwnerUser(me);
+        ownerBox.style.display = showOwner ? 'block' : 'none';
+        if (showOwner) {
+          document.getElementById('gsheet-webapp-url').value = getGoogleSheetUrl();
+          updateGoogleSheetStatus('Connected', true);
+        }
+      }
+      openModal('profile-modal');
+    }
+
+    function saveProfileSettings() {
+      const me = appState.currentUser;
+      if (!me) return;
+      const name = (document.getElementById('prof-name').value || '').trim();
+      const role = (document.getElementById('prof-role').value || me.role || 'Executive').trim();
+      const newPass = document.getElementById('prof-password').value || '';
+      if (!name) {
+        showBannerToast('Name cannot be empty');
+        return;
+      }
+
+      const updated = {
+        ...me,
+        name,
+        role,
+        password: newPass ? newPass : me.password,
+        updatedAt: new Date().toISOString()
+      };
+
+      storeAccounts = storeAccounts.map(u => u.id === me.id ? updated : u);
+      ensureChaishepruAdmin();
+      appState.currentUser = storeAccounts.find(u => u.id === me.id) || updated;
+      saveStoredAccounts();
+      saveSession(appState.currentUser);
+      enterWorkspace();
+      closeModal('profile-modal');
+      showBannerToast('Profile updated');
+      syncToGoogleSheet(true);
+    }
+
+    function saveGoogleSheetUrl() {
+      const input = document.getElementById('gsheet-webapp-url');
+      if (!input) return;
+      const val = (input.value || '').trim() || DEFAULT_GSHEET_URL;
+      try {
+        window.localStorage.setItem(STORE_GSHEET_KEY, val);
+      } catch (e) {}
+      updateGoogleSheetStatus('URL saved', true);
+      showBannerToast('Google Sheet URL saved');
+      loadFromGoogleSheet(false);
+    }
+
+    document.addEventListener('click', () => {
+      closeEmojiPicker();
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      try {
+        loadStoredAccounts();
+        loadConversations();
+        const restored = restoreSession();
+        if (restored) {
+          appState.currentUser = restored;
+          enterWorkspace();
+        } else {
+          document.getElementById('auth-gate').style.display = 'flex';
+          document.getElementById('app-shell').classList.remove('visible');
+          switchAuthTab('signin');
+        }
+        loadFromGoogleSheet(true);
+        setInterval(() => {
+          loadFromGoogleSheet(true);
+        }, 8000);
+      } catch (err) {
+        document.getElementById('auth-gate').style.display = 'flex';
+      }
+    });
+  </script>
+</body>
+</html>
