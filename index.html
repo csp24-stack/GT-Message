@@ -1212,18 +1212,25 @@
     function handleSignInSubmit(e) {
       e.preventDefault();
       try {
-        const idVal = (document.getElementById('signin-id').value || '').trim().toLowerCase();
-        const passVal = document.getElementById('signin-password').value || '';
-        const found = storeAccounts.find(u =>
-          String(u.email || '').trim().toLowerCase() === idVal ||
-          String(u.name || '').trim().toLowerCase() === idVal
-        );
-        if (!found || found.password !== passVal) {
-          showBannerToast('Invalid username/email or password');
+        const idVal = (document.getElementById('signin-id').value || '').trim().toLowerCase().replace(/\s+/g, ' ');
+        const passVal = String(document.getElementById('signin-password').value || '');
+        const found = storeAccounts.find(u => {
+          const emailNorm = String(u.email || '').trim().toLowerCase();
+          const nameNorm = String(u.name || '').trim().toLowerCase().replace(/\s+/g, ' ');
+          const idNorm = String(u.id || '').trim().toLowerCase();
+          return (emailNorm && emailNorm === idVal) || (nameNorm && nameNorm === idVal) || (idNorm && idNorm === idVal);
+        });
+        if (!found) {
+          showBannerToast('Account not found. Check spelling or create account.');
+          return;
+        }
+        if (String(found.password ?? '') !== passVal) {
+          showBannerToast('Incorrect password');
           return;
         }
         appState.currentUser = found;
         saveSession(found);
+        showBannerToast('Signed in as ' + (found.name || 'User'));
         enterWorkspace();
         loadFromGoogleSheet(true);
       } catch (err) {
@@ -1394,11 +1401,12 @@
         const nextTime = new Date(item.updatedAt || item.createdAt || 0).getTime() || 0;
         const prevMsgs = Array.isArray(prev.messages) ? prev.messages.length : 0;
         const nextMsgs = Array.isArray(item.messages) ? item.messages.length : 0;
-        if (nextTime > prevTime || nextMsgs > prevMsgs) {
-          map.set(key, { ...prev, ...item });
-        } else {
-          map.set(key, { ...item, ...prev });
-        }
+        const merged = (nextTime > prevTime || nextMsgs > prevMsgs)
+          ? { ...prev, ...item }
+          : { ...item, ...prev };
+        if (prev.password && !merged.password) merged.password = prev.password;
+        if (item.password && !merged.password) merged.password = item.password;
+        map.set(key, merged);
       };
       (Array.isArray(remoteArr) ? remoteArr : []).forEach(addItem);
       (Array.isArray(localArr) ? localArr : []).forEach(addItem);
