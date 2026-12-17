@@ -711,6 +711,79 @@
 
     .dir-item:hover { background: var(--surface-2); }
 
+    /* Emoji Picker */
+    .emoji-popover {
+      position: fixed;
+      bottom: 74px;
+      right: 16px;
+      width: 280px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      padding: 10px;
+      display: none;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+      z-index: 60;
+    }
+
+    .emoji-popover.open {
+      display: grid;
+    }
+
+    .emoji-btn {
+      border: none;
+      background: transparent;
+      font-size: 20px;
+      padding: 6px;
+      border-radius: 8px;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .emoji-btn:hover {
+      background: var(--surface-2);
+    }
+
+    /* Fullscreen Photo Preview */
+    .photo-lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.88);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 80;
+    }
+
+    .photo-lightbox.open {
+      display: flex;
+    }
+
+    .photo-lightbox img {
+      max-width: 94vw;
+      max-height: 84dvh;
+      border-radius: 14px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      object-fit: contain;
+    }
+
+    .lightbox-close {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      border: none;
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      font-size: 20px;
+      cursor: pointer;
+    }
+
     /* Toast */
     #toast {
       position: fixed;
@@ -890,11 +963,34 @@
             📎
             <input type="file" style="display:none;" onchange="handleAttachment(event, 'file')" />
           </label>
+          <button type="button" class="icon-btn" title="Emoji" onclick="toggleEmojiPicker(event)">😊</button>
           <input type="text" id="msg-input" placeholder="Type a message..." onkeydown="if(event.key==='Enter') sendMessage()" />
           <button class="icon-btn" style="background:var(--primary);color:#fff;" onclick="sendMessage()">➤</button>
         </div>
       </div>
     </main>
+  </div>
+
+  <!-- EMOJI POPOVER -->
+  <div class="emoji-popover" id="emoji-popover">
+    <button type="button" class="emoji-btn" onclick="insertEmoji('😊')">😊</button>
+    <button type="button" class="emoji-btn" onclick="insertEmoji('😂')">😂</button>
+    <button type="button" class="emoji-btn" onclick="insertEmoji('❤️')">❤️</button>
+    <button type="button" class="emoji-btn" onclick="insertEmoji('👍')">👍</button>
+    <button type="button" class="emoji-btn" onclick="insertEmoji('🔥')">🔥</button>
+    <button type="button" class="emoji-btn" onclick="insertEmoji('🎉')">🎉</button>
+    <button type="button" class="emoji-btn" onclick="insertEmoji('🙏')">🙏</button>
+    <button type="button" class="emoji-btn" onclick="insertEmoji('😍')">😍</button>
+    <button type="button" class="emoji-btn" onclick="insertEmoji('😢')">😢</button>
+    <button type="button" class="emoji-btn" onclick="insertEmoji('🤔')">🤔</button>
+    <button type="button" class="emoji-btn" onclick="insertEmoji('👏')">👏</button>
+    <button type="button" class="emoji-btn" onclick="insertEmoji('✅')">✅</button>
+  </div>
+
+  <!-- PHOTO LIGHTBOX PREVIEW -->
+  <div class="photo-lightbox" id="photo-lightbox" onclick="closePhotoPreview()">
+    <button type="button" class="lightbox-close" onclick="closePhotoPreview()">✕</button>
+    <img id="photo-lightbox-img" src="" alt="Preview" onclick="event.stopPropagation()" />
   </div>
 
   <!-- NEW CHAT MODAL -->
@@ -986,7 +1082,7 @@
     const STORE_CONVS_KEY = 'gt_live_store_convs_v2';
     const STORE_SESSION_KEY = 'gt_live_store_session_v2';
     const STORE_GSHEET_KEY = 'gt_live_store_gsheet_url';
-    const DEFAULT_GSHEET_URL = 'https://script.google.com/macros/s/AKfycbzRK9nopfIMs14YDo0i-eBXfqR5na3bofrKSoStLtQtxxOCt_s8QuJxyJJR67Iucp5Q/exec';
+    const DEFAULT_GSHEET_URL = 'https://script.google.com/macros/s/AKfycbx_2-7qEc60qLG1ci1N_90_6cA9oyeRhUTDzGSFpYjv2_GTaWQs9eKB-ENJ3vD03hMX/exec';
 
     let storeAccounts = [];
     let conversations = [];
@@ -1087,13 +1183,15 @@
       const url = getGoogleSheetUrl();
       if (!url) return;
       if (!silent) updateGoogleSheetStatus('Syncing to Google Sheet...', false);
+      const payload = JSON.stringify({
+        users: storeAccounts,
+        conversations: conversations
+      });
       fetch(url, {
         method: 'POST',
+        mode: 'no-cors',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({
-          users: storeAccounts,
-          conversations: conversations
-        })
+        body: payload
       })
         .then(() => {
           if (!silent) {
@@ -1413,7 +1511,7 @@
         const isMe = m.senderId === meId;
         let body = '';
         if (m.type === 'image' && m.dataUrl) {
-          body = `<img src="${m.dataUrl}" class="msg-image" alt="photo" />`;
+          body = `<img src="${m.dataUrl}" class="msg-image" alt="photo" onclick="openPhotoPreview(this.src)" />`;
         } else if (m.type === 'file' && m.dataUrl) {
           body = `<a class="msg-file" href="${m.dataUrl}" download="${m.fileName || 'file'}">📄 ${m.fileName || 'Download file'}</a>`;
         } else {
@@ -1429,6 +1527,46 @@
       }).join('');
       area.scrollTop = area.scrollHeight;
     }
+
+    function openPhotoPreview(src) {
+      if (!src) return;
+      const img = document.getElementById('photo-lightbox-img');
+      const box = document.getElementById('photo-lightbox');
+      if (img && box) {
+        img.src = src;
+        box.classList.add('open');
+      }
+    }
+
+    function closePhotoPreview() {
+      const box = document.getElementById('photo-lightbox');
+      const img = document.getElementById('photo-lightbox-img');
+      if (box) box.classList.remove('open');
+      if (img) img.src = '';
+    }
+
+    function toggleEmojiPicker(e) {
+      if (e) e.stopPropagation();
+      const pop = document.getElementById('emoji-popover');
+      if (!pop) return;
+      pop.classList.toggle('open');
+    }
+
+    function insertEmoji(emoji) {
+      const input = document.getElementById('msg-input');
+      if (!input) return;
+      input.value = (input.value || '') + emoji;
+      input.focus();
+      const pop = document.getElementById('emoji-popover');
+      if (pop) pop.classList.remove('open');
+    }
+
+    document.addEventListener('click', (e) => {
+      const pop = document.getElementById('emoji-popover');
+      if (pop && pop.classList.contains('open') && !pop.contains(e.target)) {
+        pop.classList.remove('open');
+      }
+    });
 
     function sendMessage() {
       const input = document.getElementById('msg-input');
@@ -1474,7 +1612,13 @@
       const dir = document.getElementById('new-chat-directory');
       const others = storeAccounts.filter(u => u.id !== appState.currentUser?.id);
       if (others.length === 0) {
-        dir.innerHTML = '<div style="padding:14px;text-align:center;font-size:13px;color:#6b7280;">No other accounts found yet.</div>';
+        dir.innerHTML = `
+          <div style="padding:14px;text-align:center;font-size:13px;color:#6b7280;">
+            No other accounts found yet.
+            <div style="margin-top:10px;">
+              <button type="button" class="btn-secondary" onclick="loadFromGoogleSheet(false); setTimeout(openNewChatModal, 1200);">↻ Refresh from Sheet</button>
+            </div>
+          </div>`;
       } else {
         dir.innerHTML = others.map(u => `
           <div class="dir-item" onclick="startDirectChat('${u.id}')">
@@ -1534,7 +1678,9 @@
       document.getElementById('prof-role').value = u.role;
       document.getElementById('prof-password').value = '';
       const ownerBox = document.getElementById('owner-cloud-box');
-      if (u.isOwner) {
+      const hasAnyOwner = storeAccounts.some(acc => acc.isOwner);
+      const canSeeOwnerBox = Boolean(u.isOwner || (!hasAnyOwner && storeAccounts[0]?.id === u.id));
+      if (canSeeOwnerBox) {
         ownerBox.style.display = 'block';
         document.getElementById('gsheet-webapp-url').value = getGoogleSheetUrl();
       } else {
